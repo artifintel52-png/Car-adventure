@@ -1,0 +1,58 @@
+name: Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Godot and export templates
+        run: |
+          BASE=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          wget -q $BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          wget -q $BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          unzip -q Godot_v${GODOT_VERSION}-stable_export_templates.tpz -d tpl
+          mv tpl/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Android SDK, keystore and Godot settings
+        run: |
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SDKM --licenses > /dev/null || true
+          $SDKM "platform-tools" "build-tools;35.0.1" "platforms;android-35"
+          keytool -genkeypair -keystore $HOME/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p ~/.config/godot
+          F=~/.config/godot/editor_settings-${GODOT_VERSION}.tres
+          echo '[gd_resource type="EditorSettings" format=3]' > $F
+          echo '[resource]' >> $F
+          echo "export/android/android_sdk_path = \"$ANDROID_HOME\"" >> $F
+          echo "export/android/java_sdk_path = \"$JAVA_HOME\"" >> $F
+          echo "export/android/debug_keystore = \"$HOME/debug.keystore\"" >> $F
+          echo 'export/android/debug_keystore_user = "androiddebugkey"' >> $F
+          echo 'export/android/debug_keystore_pass = "android"' >> $F
+
+      - name: Export APK
+        run: |
+          mkdir -p build/android
+          godot --headless --import || true
+          godot --headless --export-debug "Android Debug" build/android/CarAdventure.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: build/android
