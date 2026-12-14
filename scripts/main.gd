@@ -26,6 +26,8 @@ var speed_label
 var drift_label
 var skid_mat
 var car_base_basis
+var city_node
+var life_node
 
 @onready var pivot = $CarPivot
 @onready var car = $CarPivot/Car
@@ -56,23 +58,18 @@ func _make_world():
     var gmat = StandardMaterial3D.new()
     gmat.albedo_color = Color(0.25, 0.45, 0.22)
     ground.material_override = gmat
+    ground.position = Vector3(0, -0.02, -150)
     add_child(ground)
 
-    var rng = RandomNumberGenerator.new()
-    rng.seed = 7
-    for i in range(0):
-        var m = MeshInstance3D.new()
-        var b = BoxMesh.new()
-        b.size = Vector3(1.5, rng.randf_range(1.0, 4.0), 1.5)
-        m.mesh = b
-        var x = rng.randf_range(-80.0, 80.0)
-        if abs(x) < 6.0:
-            x += 12.0
-        m.position = Vector3(x, b.size.y / 2.0, rng.randf_range(-150.0, 20.0))
-        var mm = StandardMaterial3D.new()
-        mm.albedo_color = Color.from_hsv(rng.randf(), 0.5, 0.9)
-        m.material_override = mm
-        add_child(m)
+func _add_city():
+    var city = Node3D.new()
+    city.set_script(load("res://scripts/city.gd"))
+    add_child(city)
+    city_node = city
+    var life = Node3D.new()
+    life.set_script(load("res://scripts/life.gd"))
+    add_child(life)
+    life_node = life
 
 func _make_effects():
     skid_mat = StandardMaterial3D.new()
@@ -177,6 +174,47 @@ func _add_skid():
             var old = skids.pop_front()
             old.queue_free()
 
+func _collide():
+    if city_node == null:
+        return
+    var p = Vector2(pivot.global_position.x, pivot.global_position.z)
+    var r = 1.6
+    for rc in city_node.obstacles:
+        var cx = clamp(p.x, rc.position.x, rc.end.x)
+        var cy = clamp(p.y, rc.position.y, rc.end.y)
+        var d = p - Vector2(cx, cy)
+        var dist = d.length()
+        if dist < r:
+            var n = Vector2(0, 1)
+            if dist > 0.001:
+                n = d / dist
+            var push = r - dist
+            pivot.global_position.x += n.x * push
+            pivot.global_position.z += n.y * push
+            vel *= 0.4
+            speed *= 0.6
+            p = Vector2(pivot.global_position.x, pivot.global_position.z)
+
+func _collide_movers():
+    if life_node == null:
+        return
+    var p = Vector2(pivot.global_position.x, pivot.global_position.z)
+    for m in life_node.movers:
+        var q = Vector2(m["node"].global_position.x, m["node"].global_position.z)
+        var d = p - q
+        var dist = d.length()
+        var lim = 1.6 + m["r"]
+        if dist < lim:
+            var n = Vector2(0, 1)
+            if dist > 0.001:
+                n = d / dist
+            var push = lim - dist
+            pivot.global_position.x += n.x * push
+            pivot.global_position.z += n.y * push
+            vel *= 0.5
+            speed *= 0.7
+            p = Vector2(pivot.global_position.x, pivot.global_position.z)
+
 func _process(delta):
     var left = _is_down("left") or Input.is_key_pressed(KEY_LEFT)
     var right = _is_down("right") or Input.is_key_pressed(KEY_RIGHT)
@@ -222,6 +260,9 @@ func _process(delta):
     vel.y = 0.0
     pivot.global_position += vel * delta
 
+    _collide()
+    _collide_movers()
+
     var target_angle = 0.0
     if drifting:
         target_angle = -steer * 0.45
@@ -246,78 +287,3 @@ func _process(delta):
 
     speed_label.text = str(int(abs(speed) * 3.6)) + " km/h"
     drift_label.text = "DRIFT!" if drifting else ""
-
-func _add_city():
-    var city = Node3D.new()
-    city.set_script(load("res://scripts/city.gd"))
-    add_child(city)
-
-func _collide_movers():
-    if life_node == null:
-        return
-    var p = Vector2(pivot.global_position.x, pivot.global_position.z)
-    for m in life_node.movers:
-        var q = Vector2(m["node"].global_position.x, m["node"].global_position.z)
-        var d = p - q
-        var dist = d.length()
-        var lim = 1.6 + m["r"]
-        if dist < lim:
-            var n = Vector2(0, 1)
-            if dist > 0.001:
-                n = d / dist
-            var push = lim - dist
-            pivot.global_position.x += n.x * push
-            pivot.global_position.z += n.y * push
-            vel *= 0.5
-            speed *= 0.7
-            p = Vector2(pivot.global_position.x, pivot.global_position.z)
-EOFgit add -A
-git commit -m "Fix road and buildings, add collisions, people and animals"
-git pull --rebase
-
-sed -i 's/^var city_node$/var city_node\nvar life_node/' scripts/main.gd
-cd ~/Car-adventure
-SRC=$(find -L ~/storage/shared -maxdepth 3 -type d -name Art -path "*Unity project*" 2>/dev/null | head -n 1)
-cp -r "$SRC/People" Art/
-cp -r "$SRC/Animals" Art/
-du -sh Art/People Art/Animals
-for f in shopkeeper pedestrian officeworker student farmer trafficpolice; do ls Art/People/people_mixamo_$f.fbx; done
-for f in talking walk sitting digging trafficdirect; do ls Art/People/Animations/anim_mixamo_$f.fbx; done
-
-
-cd ~/Car-adventure
-cat > main.tscn << 'EOF'
-[gd_scene format=3]
-
-[ext_resource type="PackedScene" path="res://Art/Cars/police_mike/scene.gltf" id="1"]
-
-[node name="Main" type="Node3D"]
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 5, 0)
-
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 0, 2, 5.5)
-
-[node name="Car" parent="." instance=ExtResource("1")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
-
-func _collide_movers():
-    if life_node == null:
-        return
-    var p = Vector2(pivot.global_position.x, pivot.global_position.z)
-    for m in life_node.movers:
-        var q = Vector2(m["node"].global_position.x, m["node"].global_position.z)
-        var d = p - q
-        var dist = d.length()
-        var lim = 1.6 + m["r"]
-        if dist < lim:
-            var n = Vector2(0, 1)
-            if dist > 0.001:
-                n = d / dist
-            var push = lim - dist
-            pivot.global_position.x += n.x * push
-            pivot.global_position.z += n.y * push
-            vel *= 0.5
-            speed *= 0.7
-            p = Vector2(pivot.global_position.x, pivot.global_position.z)
