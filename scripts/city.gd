@@ -8,7 +8,7 @@ const BUS = "res://Art/City/Props/busstop_gamedevnick/scene.gltf"
 const SIGNAL = "res://Art/City/Props/signal_afx_cgmotion/scene.gltf"
 const TREE = "res://Art/Environment/tree_rodrigogelmi/scene.gltf"
 
-const ROAD_TURN = 1.5708
+const ROAD_TURN = 0.0
 const SHOP_TURN = 0.0
 const HOUSE_TURN = 0.0
 const SEG = 20.0
