@@ -36,6 +36,7 @@ func _ready():
     cam.near = 0.05
     _make_world()
     _make_effects()
+    _add_city()
     _make_ui()
 
 func _make_world():
@@ -53,13 +54,13 @@ func _make_world():
     plane.size = Vector2(600, 600)
     ground.mesh = plane
     var gmat = StandardMaterial3D.new()
-    gmat.albedo_color = Color(0.4, 0.42, 0.4)
+    gmat.albedo_color = Color(0.25, 0.45, 0.22)
     ground.material_override = gmat
     add_child(ground)
 
     var rng = RandomNumberGenerator.new()
     rng.seed = 7
-    for i in range(60):
+    for i in range(0):
         var m = MeshInstance3D.new()
         var b = BoxMesh.new()
         b.size = Vector3(1.5, rng.randf_range(1.0, 4.0), 1.5)
@@ -245,3 +246,8 @@ func _process(delta):
 
     speed_label.text = str(int(abs(speed) * 3.6)) + " km/h"
     drift_label.text = "DRIFT!" if drifting else ""
+
+func _add_city():
+    var city = Node3D.new()
+    city.set_script(load("res://scripts/city.gd"))
+    add_child(city)

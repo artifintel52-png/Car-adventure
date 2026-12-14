@@ -1,0 +1,11 @@
+Model Information:
+* title:	market stall
+* source:	https://sketchfab.com/3d-models/market-stall-6bb15dc7056241bfac6ee747fc866e45
+* author:	Kisielev Mikhail (https://sketchfab.com/kiselevmiki)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "market stall" (https://sketchfab.com/3d-models/market-stall-6bb15dc7056241bfac6ee747fc866e45) by Kisielev Mikhail (https://sketchfab.com/kiselevmiki) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
