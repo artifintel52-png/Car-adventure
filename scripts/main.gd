@@ -251,3 +251,73 @@ func _add_city():
     var city = Node3D.new()
     city.set_script(load("res://scripts/city.gd"))
     add_child(city)
+
+func _collide_movers():
+    if life_node == null:
+        return
+    var p = Vector2(pivot.global_position.x, pivot.global_position.z)
+    for m in life_node.movers:
+        var q = Vector2(m["node"].global_position.x, m["node"].global_position.z)
+        var d = p - q
+        var dist = d.length()
+        var lim = 1.6 + m["r"]
+        if dist < lim:
+            var n = Vector2(0, 1)
+            if dist > 0.001:
+                n = d / dist
+            var push = lim - dist
+            pivot.global_position.x += n.x * push
+            pivot.global_position.z += n.y * push
+            vel *= 0.5
+            speed *= 0.7
+            p = Vector2(pivot.global_position.x, pivot.global_position.z)
+EOFgit add -A
+git commit -m "Fix road and buildings, add collisions, people and animals"
+git pull --rebase
+
+sed -i 's/^var city_node$/var city_node\nvar life_node/' scripts/main.gd
+cd ~/Car-adventure
+SRC=$(find -L ~/storage/shared -maxdepth 3 -type d -name Art -path "*Unity project*" 2>/dev/null | head -n 1)
+cp -r "$SRC/People" Art/
+cp -r "$SRC/Animals" Art/
+du -sh Art/People Art/Animals
+for f in shopkeeper pedestrian officeworker student farmer trafficpolice; do ls Art/People/people_mixamo_$f.fbx; done
+for f in talking walk sitting digging trafficdirect; do ls Art/People/Animations/anim_mixamo_$f.fbx; done
+
+
+cd ~/Car-adventure
+cat > main.tscn << 'EOF'
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Art/Cars/police_mike/scene.gltf" id="1"]
+
+[node name="Main" type="Node3D"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 5, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 0, 2, 5.5)
+
+[node name="Car" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+
+func _collide_movers():
+    if life_node == null:
+        return
+    var p = Vector2(pivot.global_position.x, pivot.global_position.z)
+    for m in life_node.movers:
+        var q = Vector2(m["node"].global_position.x, m["node"].global_position.z)
+        var d = p - q
+        var dist = d.length()
+        var lim = 1.6 + m["r"]
+        if dist < lim:
+            var n = Vector2(0, 1)
+            if dist > 0.001:
+                n = d / dist
+            var push = lim - dist
+            pivot.global_position.x += n.x * push
+            pivot.global_position.z += n.y * push
+            vel *= 0.5
+            speed *= 0.7
+            p = Vector2(pivot.global_position.x, pivot.global_position.z)
