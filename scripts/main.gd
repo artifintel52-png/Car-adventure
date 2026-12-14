@@ -1,23 +1,41 @@
 extends Node3D
 
-const MAX_SPEED = 35.0
+const MAX_SPEED = 38.0
 const ACCEL = 14.0
 const BRAKE_FORCE = 28.0
 const FRICTION = 6.0
 const MAX_REVERSE = 8.0
 const TURN_RATE = 1.8
+const GRIP_NORMAL = 9.0
+const GRIP_DRIFT = 1.4
+const DRIFT_MIN_SPEED = 12.0
+const MAX_SKIDS = 160
 
 var speed = 0.0
+var vel = Vector3.ZERO
+var drifting = false
+var drift_angle = 0.0
+var cam_mode = 0
+var skid_timer = 0.0
+var skids = []
+var smoke = []
 var touches = {}
 var rects = {}
 var panels = {}
 var speed_label
+var drift_label
+var skid_mat
+var car_base_basis
 
 @onready var pivot = $CarPivot
+@onready var car = $CarPivot/Car
 @onready var cam = $Camera3D
 
 func _ready():
+    car_base_basis = car.transform.basis
+    cam.near = 0.05
     _make_world()
+    _make_effects()
     _make_ui()
 
 func _make_world():
@@ -35,7 +53,7 @@ func _make_world():
     plane.size = Vector2(600, 600)
     ground.mesh = plane
     var gmat = StandardMaterial3D.new()
-    gmat.albedo_color = Color(0.28, 0.3, 0.28)
+    gmat.albedo_color = Color(0.4, 0.42, 0.4)
     ground.material_override = gmat
     add_child(ground)
 
@@ -55,6 +73,35 @@ func _make_world():
         m.material_override = mm
         add_child(m)
 
+func _make_effects():
+    skid_mat = StandardMaterial3D.new()
+    skid_mat.albedo_color = Color(0.05, 0.05, 0.05, 0.85)
+    skid_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    skid_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+    var mesh = SphereMesh.new()
+    mesh.radius = 0.25
+    mesh.height = 0.5
+    var mat = StandardMaterial3D.new()
+    mat.albedo_color = Color(0.9, 0.9, 0.9, 0.35)
+    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mesh.material = mat
+    for x in [-0.85, 0.85]:
+        var p = CPUParticles3D.new()
+        p.mesh = mesh
+        p.amount = 24
+        p.lifetime = 0.9
+        p.direction = Vector3(0, 1, 0)
+        p.spread = 25.0
+        p.initial_velocity_min = 0.5
+        p.initial_velocity_max = 1.5
+        p.gravity = Vector3(0, 0.4, 0)
+        p.emitting = false
+        p.position = Vector3(x, 0.2, 1.4)
+        pivot.add_child(p)
+        smoke.append(p)
+
 func _make_ui():
     var layer = CanvasLayer.new()
     add_child(layer)
@@ -66,10 +113,15 @@ func _make_ui():
     _add_button(layer, "right", ">", Rect2(m * 2.0 + s, y, s, s))
     _add_button(layer, "brake", "BRAKE", Rect2(vp.x - 2.0 * s - 2.0 * m, y, s, s))
     _add_button(layer, "gas", "GAS", Rect2(vp.x - s - m, y, s, s))
+    _add_button(layer, "cam", "CAM", Rect2(vp.x - s - m, m, s, s * 0.6))
     speed_label = Label.new()
     speed_label.position = Vector2(m, m)
     speed_label.add_theme_font_size_override("font_size", 40)
     layer.add_child(speed_label)
+    drift_label = Label.new()
+    drift_label.position = Vector2(vp.x * 0.5 - 120.0, m)
+    drift_label.add_theme_font_size_override("font_size", 56)
+    layer.add_child(drift_label)
 
 func _add_button(layer, key, text, rect):
     var box = ColorRect.new()
@@ -91,6 +143,8 @@ func _input(event):
     if event is InputEventScreenTouch:
         if event.pressed:
             touches[event.index] = event.position
+            if rects["cam"].has_point(event.position):
+                cam_mode = 1 - cam_mode
         else:
             touches.erase(event.index)
     elif event is InputEventScreenDrag:
@@ -106,6 +160,21 @@ func _glow(key, down):
     var c = panels[key].color
     c.a = 0.55 if down else 0.25
     panels[key].color = c
+
+func _add_skid():
+    for x in [-0.85, 0.85]:
+        var m = MeshInstance3D.new()
+        var q = QuadMesh.new()
+        q.size = Vector2(0.3, 0.8)
+        m.mesh = q
+        m.material_override = skid_mat
+        add_child(m)
+        var b = pivot.global_transform.basis * Basis(Vector3.RIGHT, -PI / 2.0)
+        m.global_transform = Transform3D(b, pivot.global_transform * Vector3(x, 0.03, 1.4))
+        skids.append(m)
+        if skids.size() > MAX_SKIDS:
+            var old = skids.pop_front()
+            old.queue_free()
 
 func _process(delta):
     var left = _is_down("left") or Input.is_key_pressed(KEY_LEFT)
@@ -123,10 +192,18 @@ func _process(delta):
     if right:
         steer += 1.0
 
+    var lateral = abs(vel.dot(pivot.global_transform.basis.x))
+    if brake and steer != 0.0 and speed > DRIFT_MIN_SPEED:
+        drifting = true
+    elif lateral < 2.0 or speed < 5.0:
+        drifting = false
+
     if gas:
         speed += ACCEL * delta
     elif brake:
-        if speed > 0.5:
+        if drifting:
+            speed -= 4.0 * delta
+        elif speed > 0.5:
             speed -= BRAKE_FORCE * delta
         else:
             speed -= ACCEL * 0.5 * delta
@@ -134,12 +211,37 @@ func _process(delta):
         speed = move_toward(speed, 0.0, FRICTION * delta)
     speed = clamp(speed, -MAX_REVERSE, MAX_SPEED)
 
-    var grip = clamp(speed / 8.0, -1.0, 1.0)
-    pivot.rotate_y(-steer * TURN_RATE * grip * delta)
-    var forward = -pivot.global_transform.basis.z
-    pivot.global_position += forward * speed * delta
+    var turn_grip = clamp(speed / 8.0, -1.0, 1.0)
+    var rate = TURN_RATE * (1.5 if drifting else 1.0)
+    pivot.rotate_y(-steer * rate * turn_grip * delta)
 
-    var target = pivot.global_position + pivot.global_transform.basis * Vector3(0, 2.2, 5.5)
-    cam.global_position = cam.global_position.lerp(target, clamp(6.0 * delta, 0.0, 1.0))
-    cam.look_at(pivot.global_position + Vector3(0, 1.0, 0), Vector3.UP)
+    var forward = -pivot.global_transform.basis.z
+    var grip = GRIP_DRIFT if drifting else GRIP_NORMAL
+    vel = vel.lerp(forward * speed, clamp(grip * delta, 0.0, 1.0))
+    vel.y = 0.0
+    pivot.global_position += vel * delta
+
+    var target_angle = 0.0
+    if drifting:
+        target_angle = -steer * 0.45
+    drift_angle = lerp(drift_angle, target_angle, clamp(6.0 * delta, 0.0, 1.0))
+    car.transform = Transform3D(Basis(Vector3.UP, drift_angle) * car_base_basis, car.transform.origin)
+
+    for p in smoke:
+        p.emitting = drifting
+    if drifting:
+        skid_timer -= delta
+        if skid_timer <= 0.0:
+            skid_timer = 0.04
+            _add_skid()
+
+    car.visible = (cam_mode == 0)
+    if cam_mode == 0:
+        var target_pos = pivot.global_position + pivot.global_transform.basis * Vector3(0, 2.2, 5.5)
+        cam.global_position = cam.global_position.lerp(target_pos, clamp(6.0 * delta, 0.0, 1.0))
+        cam.look_at(pivot.global_position + Vector3(0, 1.0, 0), Vector3.UP)
+    else:
+        cam.global_transform = pivot.global_transform * Transform3D(Basis(), Vector3(0, 1.15, -0.2))
+
     speed_label.text = str(int(abs(speed) * 3.6)) + " km/h"
+    drift_label.text = "DRIFT!" if drifting else ""
