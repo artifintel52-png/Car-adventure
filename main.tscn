@@ -1,3 +1,13 @@
-[gd_scene format=3 uid="uid://b32x7p7lrghwb"]
+[gd_scene format=3]
 
-[node name="Node3D" type="Node3D" unique_id=1956462768]
+[ext_resource type="PackedScene" path="res://Art/Cars/police_mike/scene.gltf" id="1"]
+
+[node name="Main" type="Node3D"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 5, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9397, 0.342, 0, -0.342, 0.9397, 0, 3, 8)
+
+[node name="Car" parent="." instance=ExtResource("1")]
