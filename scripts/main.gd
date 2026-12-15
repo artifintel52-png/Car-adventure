@@ -1,6 +1,7 @@
 extends Node3D
 
 const MAX_SPEED = 38.0
+const NITRO_BONUS = 14.0
 const ACCEL = 14.0
 const BRAKE_FORCE = 28.0
 const FRICTION = 6.0
@@ -10,28 +11,44 @@ const GRIP_NORMAL = 9.0
 const GRIP_DRIFT = 1.4
 const DRIFT_MIN_SPEED = 12.0
 const MAX_SKIDS = 160
+const TILT_SIGN = 1.0
 
 var speed = 0.0
 var vel = Vector3.ZERO
 var drifting = false
+var drift_dir = 0.0
 var drift_angle = 0.0
 var cam_mode = 0
 var skid_timer = 0.0
 var skids = []
 var smoke = []
+var flames = []
+var dmg_smoke = []
 var touches = {}
 var rects = {}
 var panels = {}
+var bars = {}
 var speed_label
 var drift_label
+var info_label
 var skid_mat
 var car_base_basis
 var city_node
 var life_node
+var ctrl_mode = 0
+var quality = 2
+var health = 100.0
+var fuel = 100.0
+var nitro = 60.0
+var nitro_on = false
+var hit_cd = 0.0
+var slider_rect
+var slider_knob
 
 @onready var pivot = $CarPivot
 @onready var car = $CarPivot/Car
 @onready var cam = $Camera3D
+@onready var sun = $Sun
 
 func _ready():
     car_base_basis = car.transform.basis
@@ -40,6 +57,8 @@ func _ready():
     _make_effects()
     _add_city()
     _make_ui()
+    set_ctrl(0)
+    set_quality(2)
 
 func _make_world():
     var env = Environment.new()
@@ -100,6 +119,51 @@ func _make_effects():
         pivot.add_child(p)
         smoke.append(p)
 
+    var fmesh = SphereMesh.new()
+    fmesh.radius = 0.18
+    fmesh.height = 0.36
+    var fmat = StandardMaterial3D.new()
+    fmat.albedo_color = Color(1.0, 0.55, 0.1, 0.8)
+    fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    fmesh.material = fmat
+    for x in [-0.5, 0.5]:
+        var f = CPUParticles3D.new()
+        f.mesh = fmesh
+        f.amount = 20
+        f.lifetime = 0.35
+        f.direction = Vector3(0, 0, 1)
+        f.spread = 8.0
+        f.initial_velocity_min = 6.0
+        f.initial_velocity_max = 9.0
+        f.gravity = Vector3.ZERO
+        f.emitting = false
+        f.position = Vector3(x, 0.45, 2.3)
+        pivot.add_child(f)
+        flames.append(f)
+
+    var dmesh = SphereMesh.new()
+    dmesh.radius = 0.35
+    dmesh.height = 0.7
+    var dmat = StandardMaterial3D.new()
+    dmat.albedo_color = Color(0.15, 0.15, 0.15, 0.5)
+    dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    dmesh.material = dmat
+    var d = CPUParticles3D.new()
+    d.mesh = dmesh
+    d.amount = 16
+    d.lifetime = 1.2
+    d.direction = Vector3(0, 1, 0)
+    d.spread = 20.0
+    d.initial_velocity_min = 1.0
+    d.initial_velocity_max = 2.0
+    d.gravity = Vector3(0, 0.5, 0)
+    d.emitting = false
+    d.position = Vector3(0, 1.0, -1.3)
+    pivot.add_child(d)
+    dmg_smoke.append(d)
+
 func _make_ui():
     var layer = CanvasLayer.new()
     add_child(layer)
@@ -112,6 +176,19 @@ func _make_ui():
     _add_button(layer, "brake", "BRAKE", Rect2(vp.x - 2.0 * s - 2.0 * m, y, s, s))
     _add_button(layer, "gas", "GAS", Rect2(vp.x - s - m, y, s, s))
     _add_button(layer, "cam", "CAM", Rect2(vp.x - s - m, m, s, s * 0.6))
+    _add_button(layer, "nitro", "NITRO", Rect2(vp.x - s - m, y - 190.0, s, 170.0))
+    slider_rect = Rect2(m, y, s * 2.0 + m, s)
+    _add_button(layer, "slider", "< STEER >", slider_rect)
+    slider_knob = ColorRect.new()
+    slider_knob.size = Vector2(60.0, s)
+    slider_knob.color = Color(1.0, 0.8, 0.2, 0.7)
+    slider_knob.position = Vector2(slider_rect.position.x + slider_rect.size.x * 0.5 - 30.0, y)
+    layer.add_child(slider_knob)
+
+    _make_bar(layer, "fuel", "FUEL", Vector2(vp.x * 0.5 - 200.0, vp.y - 210.0), Color(0.3, 0.8, 1.0))
+    _make_bar(layer, "health", "HEALTH", Vector2(vp.x * 0.5 - 200.0, vp.y - 150.0), Color(0.3, 1.0, 0.4))
+    _make_bar(layer, "nitro", "NITRO", Vector2(vp.x * 0.5 - 200.0, vp.y - 90.0), Color(1.0, 0.6, 0.1))
+
     speed_label = Label.new()
     speed_label.position = Vector2(m, m)
     speed_label.add_theme_font_size_override("font_size", 40)
@@ -120,6 +197,28 @@ func _make_ui():
     drift_label.position = Vector2(vp.x * 0.5 - 120.0, m)
     drift_label.add_theme_font_size_override("font_size", 56)
     layer.add_child(drift_label)
+    info_label = Label.new()
+    info_label.position = Vector2(vp.x * 0.5 - 200.0, vp.y - 270.0)
+    info_label.add_theme_font_size_override("font_size", 36)
+    layer.add_child(info_label)
+
+func _make_bar(layer, key, text, pos, color):
+    var bg = ColorRect.new()
+    bg.position = pos
+    bg.size = Vector2(400.0, 30.0)
+    bg.color = Color(0, 0, 0, 0.45)
+    layer.add_child(bg)
+    var fill = ColorRect.new()
+    fill.position = pos
+    fill.size = Vector2(400.0, 30.0)
+    fill.color = color
+    layer.add_child(fill)
+    var l = Label.new()
+    l.text = text
+    l.position = pos + Vector2(8.0, -2.0)
+    l.add_theme_font_size_override("font_size", 24)
+    layer.add_child(l)
+    bars[key] = fill
 
 func _add_button(layer, key, text, rect):
     var box = ColorRect.new()
@@ -136,6 +235,19 @@ func _add_button(layer, key, text, rect):
     box.add_child(label)
     rects[key] = rect
     panels[key] = box
+
+func set_ctrl(m):
+    ctrl_mode = m
+    panels["left"].visible = (m != 2)
+    panels["right"].visible = (m != 2)
+    panels["slider"].visible = (m == 2)
+    slider_knob.visible = (m == 2)
+
+func set_quality(q):
+    quality = q
+    var scales = [0.6, 0.8, 1.0]
+    get_viewport().scaling_3d_scale = scales[q]
+    sun.shadow_enabled = (q == 2)
 
 func _input(event):
     if event is InputEventScreenTouch:
@@ -174,6 +286,13 @@ func _add_skid():
             var old = skids.pop_front()
             old.queue_free()
 
+func _damage():
+    if hit_cd > 0.0:
+        return
+    hit_cd = 0.4
+    var amount = clamp(abs(speed) * 0.5, 3.0, 25.0)
+    health = max(0.0, health - amount)
+
 func _collide():
     if city_node == null:
         return
@@ -191,6 +310,7 @@ func _collide():
             var push = r - dist
             pivot.global_position.x += n.x * push
             pivot.global_position.z += n.y * push
+            _damage()
             vel *= 0.4
             speed *= 0.6
             p = Vector2(pivot.global_position.x, pivot.global_position.z)
@@ -211,32 +331,65 @@ func _collide_movers():
             var push = lim - dist
             pivot.global_position.x += n.x * push
             pivot.global_position.z += n.y * push
+            _damage()
             vel *= 0.5
             speed *= 0.7
             p = Vector2(pivot.global_position.x, pivot.global_position.z)
 
 func _process(delta):
+    hit_cd -= delta
     var left = _is_down("left") or Input.is_key_pressed(KEY_LEFT)
     var right = _is_down("right") or Input.is_key_pressed(KEY_RIGHT)
-    var gas = _is_down("gas") or Input.is_key_pressed(KEY_UP)
+    var gas = (_is_down("gas") or Input.is_key_pressed(KEY_UP)) and fuel > 0.0
     var brake = _is_down("brake") or Input.is_key_pressed(KEY_DOWN)
+    var nbtn = _is_down("nitro") or Input.is_key_pressed(KEY_SPACE)
     _glow("left", left)
     _glow("right", right)
     _glow("gas", gas)
     _glow("brake", brake)
+    _glow("nitro", nbtn)
 
     var steer = 0.0
-    if left:
-        steer -= 1.0
-    if right:
-        steer += 1.0
+    if ctrl_mode == 2:
+        var mid = slider_rect.position.x + slider_rect.size.x * 0.5
+        for p in touches.values():
+            if slider_rect.has_point(p):
+                steer = clamp((p.x - mid) / (slider_rect.size.x * 0.5), -1.0, 1.0)
+        slider_knob.position.x = mid - 30.0 + steer * (slider_rect.size.x * 0.5 - 30.0)
+    else:
+        if left:
+            steer -= 1.0
+        if right:
+            steer += 1.0
+        if ctrl_mode == 1:
+            var tilt = Input.get_accelerometer().y * TILT_SIGN
+            if abs(tilt) > 0.8:
+                steer = clamp(tilt / 4.0, -1.0, 1.0)
+
+    nitro_on = nbtn and nitro > 0.0 and fuel > 0.0
+    if nitro_on:
+        nitro = max(0.0, nitro - 35.0 * delta)
+    elif drifting:
+        nitro = min(100.0, nitro + 25.0 * delta)
+    else:
+        nitro = min(100.0, nitro + 2.0 * delta)
 
     var lateral = abs(vel.dot(pivot.global_transform.basis.x))
-    if brake and steer != 0.0 and speed > DRIFT_MIN_SPEED:
+    if brake and abs(steer) > 0.15 and speed > DRIFT_MIN_SPEED:
         drifting = true
-    elif lateral < 2.0 or speed < 5.0:
-        drifting = false
+    if drifting:
+        if abs(steer) > 0.15:
+            drift_dir = sign(steer)
+        if speed < 5.0:
+            drifting = false
+        elif not brake and lateral < 3.0:
+            drifting = false
 
+    var cap = MAX_SPEED
+    if nitro_on:
+        cap += NITRO_BONUS
+    if health <= 0.0:
+        cap *= 0.4
     if gas:
         speed += ACCEL * delta
     elif brake:
@@ -248,11 +401,25 @@ func _process(delta):
             speed -= ACCEL * 0.5 * delta
     else:
         speed = move_toward(speed, 0.0, FRICTION * delta)
-    speed = clamp(speed, -MAX_REVERSE, MAX_SPEED)
+    if nitro_on:
+        speed += 22.0 * delta
+    if speed > cap:
+        speed = move_toward(speed, cap, 14.0 * delta)
+    speed = max(speed, -MAX_REVERSE)
+
+    if gas:
+        fuel = max(0.0, fuel - 1.2 * delta)
+    else:
+        fuel = max(0.0, fuel - 0.1 * delta)
 
     var turn_grip = clamp(speed / 8.0, -1.0, 1.0)
-    var rate = TURN_RATE * (1.5 if drifting else 1.0)
-    pivot.rotate_y(-steer * rate * turn_grip * delta)
+    var turn_amt = steer
+    var rate = TURN_RATE
+    if drifting:
+        rate = TURN_RATE * 1.5
+        if abs(steer) <= 0.15:
+            turn_amt = drift_dir * 0.5
+    pivot.rotate_y(-turn_amt * rate * turn_grip * delta)
 
     var forward = -pivot.global_transform.basis.z
     var grip = GRIP_DRIFT if drifting else GRIP_NORMAL
@@ -263,14 +430,35 @@ func _process(delta):
     _collide()
     _collide_movers()
 
+    var refuel = false
+    if city_node != null:
+        var pp = Vector2(pivot.global_position.x, pivot.global_position.z)
+        for st in city_node.stations:
+            if pp.distance_to(st) < 9.0 and abs(speed) < 8.0:
+                refuel = true
+    if refuel:
+        fuel = min(100.0, fuel + 40.0 * delta)
+        health = min(100.0, health + 20.0 * delta)
+        info_label.text = "REFUELING AND REPAIRING..."
+    elif fuel <= 0.0:
+        info_label.text = "OUT OF FUEL - FIND THE FUEL STATION"
+    elif fuel < 20.0:
+        info_label.text = "LOW FUEL"
+    else:
+        info_label.text = ""
+
     var target_angle = 0.0
     if drifting:
-        target_angle = -steer * 0.45
+        target_angle = -drift_dir * 0.45
     drift_angle = lerp(drift_angle, target_angle, clamp(6.0 * delta, 0.0, 1.0))
     car.transform = Transform3D(Basis(Vector3.UP, drift_angle) * car_base_basis, car.transform.origin)
 
     for p in smoke:
         p.emitting = drifting
+    for f in flames:
+        f.emitting = nitro_on
+    for dm in dmg_smoke:
+        dm.emitting = health < 50.0
     if drifting:
         skid_timer -= delta
         if skid_timer <= 0.0:
@@ -278,6 +466,10 @@ func _process(delta):
             _add_skid()
 
     car.visible = (cam_mode == 0)
+    var fov_target = 75.0
+    if nitro_on:
+        fov_target = 88.0
+    cam.fov = lerp(cam.fov, fov_target, clamp(5.0 * delta, 0.0, 1.0))
     if cam_mode == 0:
         var target_pos = pivot.global_position + pivot.global_transform.basis * Vector3(0, 2.2, 5.5)
         cam.global_position = cam.global_position.lerp(target_pos, clamp(6.0 * delta, 0.0, 1.0))
@@ -285,5 +477,11 @@ func _process(delta):
     else:
         cam.global_transform = pivot.global_transform * Transform3D(Basis(), Vector3(0, 1.15, -0.2))
 
-    speed_label.text = str(int(abs(speed) * 3.6)) + " km/h"
+    bars["fuel"].size.x = 400.0 * clamp(fuel / 100.0, 0.0, 1.0)
+    bars["health"].size.x = 400.0 * clamp(health / 100.0, 0.0, 1.0)
+    bars["nitro"].size.x = 400.0 * clamp(nitro / 100.0, 0.0, 1.0)
+    var wtxt = ""
+    if city_node != null:
+        wtxt = "   W " + str(snapped(city_node.road_half, 0.1))
+    speed_label.text = str(int(abs(speed) * 3.6)) + " km/h" + wtxt
     drift_label.text = "DRIFT!" if drifting else ""

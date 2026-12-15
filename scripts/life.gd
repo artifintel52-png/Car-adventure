@@ -6,32 +6,35 @@ const COW = "res://Art/Animals/cow_asheraf/scene.gltf"
 const DOG = "res://Art/Animals/dog_victory_mirosya/scene.gltf"
 const PERSON_TURN = 0.0
 const ANIMAL_TURN = 0.0
+const FOOT = 0.85
 
 var movers = []
 var walkers = []
 
 func _ready():
-    _person("shopkeeper", "talking", Vector3(-10.5, 0, -10.0), PI / 2.0)
-    _person("farmer", "digging", Vector3(-30.0, 0, -45.0), PI / 2.0)
-    _person("trafficpolice", "trafficdirect", Vector3(4.5, 0, -118.0), 0.0)
-    _person("student", "sitting", Vector3(9.0, 0, -57.0), -PI / 2.0)
-    _walker("pedestrian", "walk", 10.5, -30.0, -20.0, -260.0, 1.4)
-    _walker("officeworker", "walk", -10.5, -200.0, -20.0, -260.0, 1.5)
-    _animal(COW, Vector3(-26.0, 0, -30.0), 0.5, 2.2)
-    _animal(COW, Vector3(-30.0, 0, -100.0), 2.5, 2.2)
-    _animal(COW, Vector3(26.0, 0, -70.0), 4.0, 2.2)
-    _dog_walker(-12.0, -40.0, -40.0, -200.0, 2.5)
+    var w = get_parent().city_node.road_half
+    var foot = w * FOOT
+    _person("shopkeeper", "talking", Vector3(-foot, 0, -10.0), PI / 2.0)
+    _person("farmer", "digging", Vector3(-(w + 24.0), 0, -45.0), PI / 2.0)
+    _person("trafficpolice", "trafficdirect", Vector3(w * 0.78, 0, -118.0), 0.0)
+    _person("student", "sitting", Vector3(w * 0.92, 0, -57.0), -PI / 2.0)
+    _walker("pedestrian", "walk", foot, -30.0, -20.0, -260.0, 1.4)
+    _walker("officeworker", "walk", foot - w * 0.07, -200.0, -20.0, -260.0, 1.5)
+    _animal(COW, Vector3(-w * 0.82, 0, -200.0), 1.2, 2.2)
+    _animal(COW, Vector3(w + 22.0, 0, -70.0), 4.0, 2.2)
+    _animal(COW, Vector3(-(w + 24.0), 0, -100.0), 2.5, 2.2)
+    _dog_walker(-w * 0.78, -60.0, -40.0, -85.0, 2.0)
 
 func _process(delta):
-    for w in walkers:
-        var n = w["node"]
-        n.position.z += w["dir"] * w["speed"] * delta
-        if n.position.z < w["zmin"]:
-            w["dir"] = 1.0
-            n.rotation.y = w["turn"]
-        elif n.position.z > w["zmax"]:
-            w["dir"] = -1.0
-            n.rotation.y = PI + w["turn"]
+    for wk in walkers:
+        var n = wk["node"]
+        n.position.z += wk["dir"] * wk["speed"] * delta
+        if n.position.z < wk["zmin"]:
+            wk["dir"] = 1.0
+            n.rotation.y = wk["turn"]
+        elif n.position.z > wk["zmax"]:
+            wk["dir"] = -1.0
+            n.rotation.y = PI + wk["turn"]
 
 func _make_person(who, anim):
     var path = PEOPLE + "people_mixamo_" + who + ".fbx"
