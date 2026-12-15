@@ -42,6 +42,7 @@ var fuel = 100.0
 var nitro = 60.0
 var nitro_on = false
 var hit_cd = 0.0
+var grip_mult = 1.0
 var slider_rect
 var slider_knob
 
@@ -423,7 +424,7 @@ func _process(delta):
     pivot.rotate_y(-turn_amt * rate * turn_grip * delta)
 
     var forward = -pivot.global_transform.basis.z
-    var grip = GRIP_DRIFT if drifting else GRIP_NORMAL
+    var grip = (GRIP_DRIFT if drifting else GRIP_NORMAL) * grip_mult
     vel = vel.lerp(forward * speed, clamp(grip * delta, 0.0, 1.0))
     vel.y = 0.0
     pivot.global_position += vel * delta
