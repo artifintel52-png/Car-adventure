@@ -51,6 +51,7 @@ var slider_knob
 @onready var sun = $Sun
 
 func _ready():
+    get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
     car_base_basis = car.transform.basis
     cam.near = 0.05
     _make_world()
