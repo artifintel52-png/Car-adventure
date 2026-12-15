@@ -24,6 +24,14 @@ var msg_t = 0.0
 var arch_root
 var race_ui = []
 var menu_root
+var credits_root
+var credits_label
+var credits_open = false
+var credits_y = 0.0
+var ctrl_i = 0
+var qual_i = 2
+var ctrl_label
+var qual_label
 var time_label
 var msg_label
 var pos_label
@@ -31,6 +39,10 @@ var best_label
 var sound_label
 var rect_race
 var rect_free
+var rect_ctrl
+var rect_qual
+var rect_cred
+var rect_back
 var rect_restart
 var rect_menu
 var rect_sound
@@ -57,6 +69,9 @@ func _process(delta):
     if not inited:
         _setup()
         return
+    if credits_open:
+        credits_y -= 40.0 * delta
+        credits_label.position = Vector2(120.0, credits_y)
     var pz = main.pivot.global_position.z
     crash_cd -= delta
     if state == 0:
@@ -223,6 +238,42 @@ func _map_y(z):
     var t = clamp((MAP_TOP - z) / (MAP_TOP - MAP_BOT), 0.0, 1.0)
     return map_y0 + map_h * (1.0 - t)
 
+func _load_credits():
+    var txt = "Credits file is missing."
+    if FileAccess.file_exists("res://credits.txt"):
+        var f = FileAccess.open("res://credits.txt", FileAccess.READ)
+        if f != null:
+            txt = f.get_as_text()
+    return txt
+
+func _make_credits(layer, vp):
+    credits_root = Control.new()
+    credits_root.visible = false
+    layer.add_child(credits_root)
+    var bg = ColorRect.new()
+    bg.size = vp
+    bg.color = Color(0, 0, 0, 0.92)
+    credits_root.add_child(bg)
+    credits_label = Label.new()
+    credits_label.text = _load_credits()
+    credits_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    credits_label.size = Vector2(vp.x - 240.0, 100.0)
+    credits_label.add_theme_font_size_override("font_size", 28)
+    credits_root.add_child(credits_label)
+    var head = ColorRect.new()
+    head.size = Vector2(vp.x, 150.0)
+    head.color = Color(0, 0, 0, 1)
+    credits_root.add_child(head)
+    var t = _label(credits_root, Vector2(vp.x * 0.5 - 150.0, 40.0), 72)
+    t.text = "CREDITS"
+    var foot = ColorRect.new()
+    foot.position = Vector2(0, vp.y - 170.0)
+    foot.size = Vector2(vp.x, 170.0)
+    foot.color = Color(0, 0, 0, 1)
+    credits_root.add_child(foot)
+    rect_back = Rect2(vp.x * 0.5 - 160.0, vp.y - 150.0, 320.0, 110.0)
+    _button(credits_root, rect_back, "BACK", 44)
+
 func _make_ui():
     var layer = CanvasLayer.new()
     add_child(layer)
@@ -245,7 +296,7 @@ func _make_ui():
     _button(layer, rect_menu, "MENU", 30)
     _button(layer, rect_horn, "HORN", 34)
 
-    map_x = vp.x - 60.0
+    map_x = vp.x - 360.0
     map_y0 = 450.0
     map_h = 250.0
     var bar = ColorRect.new()
@@ -283,6 +334,14 @@ func _make_ui():
     rect_free = Rect2(vp.x * 0.5 + 40.0, 450.0, 320.0, 140.0)
     _button(menu_root, rect_race, "RACE", 44)
     _button(menu_root, rect_free, "FREE ROAM", 44)
+    var x0 = vp.x * 0.5 - 640.0
+    rect_ctrl = Rect2(x0, 640.0, 400.0, 140.0)
+    rect_qual = Rect2(x0 + 440.0, 640.0, 400.0, 140.0)
+    rect_cred = Rect2(x0 + 880.0, 640.0, 400.0, 140.0)
+    ctrl_label = _button(menu_root, rect_ctrl, "CONTROLS\nBUTTONS", 34)
+    qual_label = _button(menu_root, rect_qual, "QUALITY\nHIGH", 34)
+    _button(menu_root, rect_cred, "CREDITS", 34)
+    _make_credits(layer, vp)
 
 func _show_best():
     if best > 0.0:
@@ -293,6 +352,15 @@ func _show_best():
 func _input(event):
     if not inited:
         return
+    if credits_open:
+        if event is InputEventScreenDrag:
+            credits_y += event.relative.y
+        elif event is InputEventScreenTouch and event.pressed:
+            if rect_back.has_point(event.position):
+                _play(click, 1.0)
+                credits_open = false
+                credits_root.visible = false
+        return
     if event is InputEventScreenTouch and event.pressed:
         var p = event.position
         if state == -1:
@@ -302,6 +370,24 @@ func _input(event):
             elif rect_free.has_point(p):
                 _play(click, 1.0)
                 _start_free()
+            elif rect_ctrl.has_point(p):
+                _play(click, 1.0)
+                var cn = ["BUTTONS", "TILT", "SLIDER"]
+                ctrl_i = (ctrl_i + 1) % 3
+                main.set_ctrl(ctrl_i)
+                ctrl_label.text = "CONTROLS\n" + cn[ctrl_i]
+            elif rect_qual.has_point(p):
+                _play(click, 1.0)
+                var qn = ["LOW", "MEDIUM", "HIGH"]
+                qual_i = (qual_i + 2) % 3
+                main.set_quality(qual_i)
+                qual_label.text = "QUALITY\n" + qn[qual_i]
+            elif rect_cred.has_point(p):
+                _play(click, 1.0)
+                credits_open = true
+                credits_y = 170.0
+                credits_label.position = Vector2(120.0, credits_y)
+                credits_root.visible = true
             return
         if rect_horn.has_point(p):
             _play(horn, 1.0)
@@ -358,6 +444,9 @@ func _place_car():
     main.speed = 0.0
     main.vel = Vector3.ZERO
     main.drifting = false
+    main.fuel = 100.0
+    main.health = 100.0
+    main.nitro = 60.0
     prev_speed = 0.0
     var back = main.pivot.global_transform.basis * Vector3(0, 2.2, 5.5)
     main.cam.global_position = main.pivot.global_position + back

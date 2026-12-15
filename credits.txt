@@ -1,0 +1,138 @@
+CAR ADVENTURE - CREDITS
+
+Made with Godot Engine.
+People and animations: Mixamo (Adobe).
+Sounds and music: Pixabay and Freesound.
+
+3D models (Sketchfab):
+
+Model Information:
+* title:	Low Poly Modular Road Segment - SketchUp
+* source:	https://sketchfab.com/3d-models/low-poly-modular-road-segment-sketchup-6620fc734a3b40848ac7952318622b04
+* author:	Gamedirection (https://sketchfab.com/Gamedirection)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Low Poly Modular Road Segment - SketchUp" (https://sketchfab.com/3d-models/low-poly-modular-road-segment-sketchup-6620fc734a3b40848ac7952318622b04) by Gamedirection (https://sketchfab.com/Gamedirection) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Old Soviet Bus Stop
+* source:	https://sketchfab.com/3d-models/old-soviet-bus-stop-fe4d132434c24e1c8447a6d1190e8c6d
+* author:	GameDev Nick (https://sketchfab.com/GameDevNick)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Old Soviet Bus Stop" (https://sketchfab.com/3d-models/old-soviet-bus-stop-fe4d132434c24e1c8447a6d1190e8c6d) by GameDev Nick (https://sketchfab.com/GameDevNick) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Japanese Traffic Light
+* source:	https://sketchfab.com/3d-models/japanese-traffic-light-3e35c76a6ee24d759e39edc2f90677e1
+* author:	AFX/CGMotion 3DModel Maker (https://sketchfab.com/afx_cgmotion)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Japanese Traffic Light" (https://sketchfab.com/3d-models/japanese-traffic-light-3e35c76a6ee24d759e39edc2f90677e1) by AFX/CGMotion 3DModel Maker (https://sketchfab.com/afx_cgmotion) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	market stall
+* source:	https://sketchfab.com/3d-models/market-stall-6bb15dc7056241bfac6ee747fc866e45
+* author:	Kisielev Mikhail (https://sketchfab.com/kiselevmiki)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "market stall" (https://sketchfab.com/3d-models/market-stall-6bb15dc7056241bfac6ee747fc866e45) by Kisielev Mikhail (https://sketchfab.com/kiselevmiki) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Indian House Low Poly for Game. 3D Building
+* source:	https://sketchfab.com/3d-models/indian-house-low-poly-for-game-3d-building-1d1ce95e44d640028217a00eed23203f
+* author:	shantidas (https://sketchfab.com/shantidas)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Indian House Low Poly for Game. 3D Building" (https://sketchfab.com/3d-models/indian-house-low-poly-for-game-3d-building-1d1ce95e44d640028217a00eed23203f) by shantidas (https://sketchfab.com/shantidas) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Indian Shop
+* source:	https://sketchfab.com/3d-models/indian-shop-dad04bbb505443129a86cebd89d77610
+* author:	anandmohan662 (https://sketchfab.com/anandmohan662)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Indian Shop" (https://sketchfab.com/3d-models/indian-shop-dad04bbb505443129a86cebd89d77610) by anandmohan662 (https://sketchfab.com/anandmohan662) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Cow
+* source:	https://sketchfab.com/3d-models/cow-f3caeee78b4d42978493d92209e56943
+* author:	Asheraf (https://sketchfab.com/Asheraf)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Cow" (https://sketchfab.com/3d-models/cow-f3caeee78b4d42978493d92209e56943) by Asheraf (https://sketchfab.com/Asheraf) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	доберман dog
+* source:	https://sketchfab.com/3d-models/dog-2f9986e6ba4345fdabf71ed43c1086dd
+* author:	victory_mirosya (https://sketchfab.com/victory_mirosya)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "доберман dog" (https://sketchfab.com/3d-models/dog-2f9986e6ba4345fdabf71ed43c1086dd) by victory_mirosya (https://sketchfab.com/victory_mirosya) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Old Tree
+* source:	https://sketchfab.com/3d-models/old-tree-5793911821d04f73926ac4ab1d46727a
+* author:	gelmi.com.br (https://sketchfab.com/rodrigogelmi)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Old Tree" (https://sketchfab.com/3d-models/old-tree-5793911821d04f73926ac4ab1d46727a) by gelmi.com.br (https://sketchfab.com/rodrigogelmi) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Urban '10 Cop Enforcer - Low poly model
+* source:	https://sketchfab.com/3d-models/urban-10-cop-enforcer-low-poly-model-745830362bb342128ef6509345606ffe
+* author:	Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Urban '10 Cop Enforcer - Low poly model" (https://sketchfab.com/3d-models/urban-10-cop-enforcer-low-poly-model-745830362bb342128ef6509345606ffe) by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
