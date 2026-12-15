@@ -11,7 +11,7 @@ const TREE = "res://Art/Environment/tree_rodrigogelmi/scene.gltf"
 const ROAD_TURN = 0.0
 const SHOP_TURN = 0.0
 const HOUSE_TURN = 0.0
-const TREE_SINK = 0.15
+const TREE_SINK = 0.3
 const SEG = 20.0
 const SEGS = 20
 
@@ -37,7 +37,7 @@ func _ready():
         _spawn(b, Vector3(bx, 0, z - 15.0), tb + PI, 12.0, false, 1, 0.0)
     for i in range(4):
         _spawn(STALL, Vector3(-w * 0.9, 0, -25.0 - i * 70.0), PI / 2.0, 3.5, false, 1, 0.0)
-    _spawn(BUS, Vector3(w * 0.92, 0, -60.0), -PI / 2.0, 5.0, false, 1, 0.0)
+    _spawn(BUS, Vector3(w * 0.92, 0, -60.0), -PI, 5.0, false, 1, 0.0)
     _spawn(SIGNAL, Vector3(w * 0.95, 0, -120.0), 0.0, 5.0, true, 2, 0.0)
     _spawn(SIGNAL, Vector3(-w * 0.95, 0, -240.0), 0.0, 5.0, true, 2, 0.0)
     for i in range(16):
