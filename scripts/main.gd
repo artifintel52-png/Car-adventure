@@ -43,6 +43,13 @@ var nitro = 60.0
 var nitro_on = false
 var hit_cd = 0.0
 var grip_mult = 1.0
+var speed_mult = 1.0
+var accel_mult = 1.0
+var brake_mult = 1.0
+var tire_mult = 1.0
+var nitro_pow = 1.0
+var handling_mult = 1.0
+var dmg_mult = 1.0
 var slider_rect
 var slider_knob
 
@@ -60,7 +67,7 @@ func _ready():
     _add_city()
     _make_ui()
     set_ctrl(0)
-    set_quality(2)
+    set_quality(1)
 
 func _make_world():
     var env = Environment.new()
@@ -292,7 +299,7 @@ func _damage():
     if hit_cd > 0.0:
         return
     hit_cd = 0.4
-    var amount = clamp(abs(speed) * 0.5, 3.0, 25.0)
+    var amount = clamp(abs(speed) * 0.5, 3.0, 25.0) * dmg_mult
     health = max(0.0, health - amount)
 
 func _collide():
@@ -387,24 +394,24 @@ func _process(delta):
         elif not brake and lateral < 3.0:
             drifting = false
 
-    var cap = MAX_SPEED
+    var cap = MAX_SPEED * speed_mult
     if nitro_on:
         cap += NITRO_BONUS
     if health <= 0.0:
         cap *= 0.4
     if gas:
-        speed += ACCEL * delta
+        speed += ACCEL * accel_mult * delta
     elif brake:
         if drifting:
             speed -= 4.0 * delta
         elif speed > 0.5:
-            speed -= BRAKE_FORCE * delta
+            speed -= BRAKE_FORCE * brake_mult * delta
         else:
             speed -= ACCEL * 0.5 * delta
     else:
         speed = move_toward(speed, 0.0, FRICTION * delta)
     if nitro_on:
-        speed += 22.0 * delta
+        speed += 22.0 * nitro_pow * delta
     if speed > cap:
         speed = move_toward(speed, cap, 14.0 * delta)
     speed = max(speed, -MAX_REVERSE)
@@ -416,7 +423,7 @@ func _process(delta):
 
     var turn_grip = clamp(speed / 8.0, -1.0, 1.0)
     var turn_amt = steer
-    var rate = TURN_RATE
+    var rate = TURN_RATE * handling_mult
     if drifting:
         rate = TURN_RATE * 1.5
         if abs(steer) <= 0.15:
@@ -424,7 +431,7 @@ func _process(delta):
     pivot.rotate_y(-turn_amt * rate * turn_grip * delta)
 
     var forward = -pivot.global_transform.basis.z
-    var grip = (GRIP_DRIFT if drifting else GRIP_NORMAL) * grip_mult
+    var grip = (GRIP_DRIFT if drifting else GRIP_NORMAL) * grip_mult * tire_mult
     vel = vel.lerp(forward * speed, clamp(grip * delta, 0.0, 1.0))
     vel.y = 0.0
     pivot.global_position += vel * delta

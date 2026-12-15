@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/main.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/race.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/perf.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/progress.gd" id="6"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
@@ -24,3 +26,9 @@ script = ExtResource("4")
 
 [node name="Race" type="Node3D" parent="."]
 script = ExtResource("3")
+
+[node name="Perf" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="Progress" type="Node3D" parent="."]
+script = ExtResource("6")

@@ -40,7 +40,7 @@ func _ready():
     _spawn(BUS, Vector3(w * 0.92, 0, -60.0), -PI, 5.0, false, 1, 0.0)
     _spawn(SIGNAL, Vector3(w * 0.95, 0, -120.0), 0.0, 5.0, true, 2, 0.0)
     _spawn(SIGNAL, Vector3(-w * 0.95, 0, -240.0), 0.0, 5.0, true, 2, 0.0)
-    for i in range(16):
+    for i in range(9):
         var side = -1.0 if i % 2 == 0 else 1.0
         var pos = Vector3(side * rng.randf_range(w + 14.0, w + 34.0), 0, rng.randf_range(-300.0, 10.0))
         var h = rng.randf_range(6.0, 9.0)

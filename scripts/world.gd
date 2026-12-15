@@ -83,7 +83,7 @@ func _update_time(delta):
     var d = clamp(s * 2.5 + 0.25, 0.0, 1.0)
     var elev = max(s * 70.0, 8.0)
     main.sun.rotation_degrees = Vector3(-elev, -35.0, 0.0)
-    main.sun.light_energy = 1.1 * d * (1.0 - 0.5 * rain_amt)
+    main.sun.light_energy = max(1.1 * d * (1.0 - 0.5 * rain_amt), 0.3)
     var sky = Color(0.02, 0.03, 0.08)
     if env != null:
         var day_sky = Color(0.55, 0.75, 0.95).lerp(Color(0.5, 0.52, 0.56), rain_amt)
@@ -91,13 +91,10 @@ func _update_time(delta):
         if abs(s) < 0.25 and rain_amt < 0.5:
             sky = sky.lerp(Color(0.95, 0.5, 0.25), (1.0 - abs(s) * 4.0) * 0.5)
         env.background_color = sky
-        env.ambient_light_color = Color(0.16, 0.17, 0.28).lerp(Color(0.8, 0.8, 0.85), d)
-        env.fog_enabled = rain_amt > 0.05
-        env.fog_density = 0.01 * rain_amt
-        env.fog_light_color = sky
+        env.ambient_light_color = Color(0.30, 0.33, 0.50).lerp(Color(0.8, 0.8, 0.85), d)
     for sp in spots:
         if d < 0.45:
-            sp.light_energy = 4.0
+            sp.light_energy = 8.0
         else:
             sp.light_energy = 0.0
 
@@ -127,7 +124,7 @@ func _make_rain():
     mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     m.material = mat
     p.mesh = m
-    p.amount = 700
+    p.amount = 220
     p.lifetime = 0.6
     p.preprocess = 0.6
     p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -143,12 +140,12 @@ func _make_rain():
     rain_snd = _sound(_find_sound(["rain"]), true, -14.0)
 
 func _make_headlights():
-    for x in [-0.6, 0.6]:
+    for x in [0.0]:
         var sp = SpotLight3D.new()
         sp.position = Vector3(x, 0.9, -2.2)
         sp.rotation_degrees = Vector3(-6.0, 0.0, 0.0)
-        sp.spot_range = 30.0
-        sp.spot_angle = 30.0
+        sp.spot_range = 50.0
+        sp.spot_angle = 45.0
         sp.light_energy = 0.0
         main.pivot.add_child(sp)
         spots.append(sp)

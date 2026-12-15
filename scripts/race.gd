@@ -29,7 +29,7 @@ var credits_label
 var credits_open = false
 var credits_y = 0.0
 var ctrl_i = 0
-var qual_i = 2
+var qual_i = 1
 var ctrl_label
 var qual_label
 var time_label
@@ -329,7 +329,7 @@ func _make_ui():
     dim.color = Color(0, 0, 0, 0.6)
     menu_root.add_child(dim)
     var title = _label(menu_root, Vector2(vp.x * 0.5 - 420.0, 160.0), 96)
-    title.text = "CAR ADVENTURE B19"
+    title.text = "CAR ADVENTURE B20"
     rect_race = Rect2(vp.x * 0.5 - 360.0, 450.0, 320.0, 140.0)
     rect_free = Rect2(vp.x * 0.5 + 40.0, 450.0, 320.0, 140.0)
     _button(menu_root, rect_race, "RACE", 44)
@@ -339,7 +339,7 @@ func _make_ui():
     rect_qual = Rect2(x0 + 440.0, 640.0, 400.0, 140.0)
     rect_cred = Rect2(x0 + 880.0, 640.0, 400.0, 140.0)
     ctrl_label = _button(menu_root, rect_ctrl, "CONTROLS\nBUTTONS", 34)
-    qual_label = _button(menu_root, rect_qual, "QUALITY\nHIGH", 34)
+    qual_label = _button(menu_root, rect_qual, "QUALITY\nMEDIUM", 34)
     _button(menu_root, rect_cred, "CREDITS", 34)
     _make_credits(layer, vp)
 
