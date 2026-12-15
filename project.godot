@@ -39,3 +39,9 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/multi_bounce_occlusion/enabled=true
+
+[importer_defaults]
+
+texture={
+"process/size_limit": 1024
+}
