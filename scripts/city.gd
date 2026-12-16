@@ -28,6 +28,8 @@ func _ready():
     var bx = w + 8.0
     for i in range(30):
         var z = -10.0 - i * 30.0
+        if (z < -440.0 and z > -570.0) or (z < -610.0 and z > -670.0):
+            continue
         var shop_left = (i % 2 == 0)
         var a = SHOP if shop_left else HOUSE
         var ta = SHOP_TURN if shop_left else HOUSE_TURN

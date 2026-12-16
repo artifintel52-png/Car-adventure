@@ -37,7 +37,7 @@ func _process(delta):
     _update_rain(delta)
     _update_time(delta)
     _update_signals(delta)
-    var active = (race.state == 3)
+    var active = (race.state == 3 and main.get_node("Missions").active != 3)
     if active != traffic_on:
         _set_traffic(active)
     if traffic_on:

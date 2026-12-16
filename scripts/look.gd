@@ -17,6 +17,7 @@ var arrow_mat
 var disc
 var disc_mat
 var beams = []
+var lamps = []
 var beam_mat
 var fest
 var fest_mat
@@ -34,6 +35,7 @@ func _process(delta):
     var d = clamp(s * 2.5 + 0.25, 0.0, 1.0)
     _update_sky(s, d)
     _update_car_lights(d)
+    _cockpit_fix()
     var in_menu = (race.state == -1)
     if hud_layer != null:
         hud_layer.visible = not in_menu
@@ -144,6 +146,7 @@ func _lamp(parent, mesh, mat, pos):
     m.material_override = mat
     m.position = pos
     parent.add_child(m)
+    lamps.append(m)
 
 func _make_car_lights():
     var a = main.pivot.global_transform.affine_inverse() * _bounds(main.car)
@@ -172,7 +175,6 @@ func _make_car_lights():
     cone.height = 16.0
     for x in [-hx, hx]:
         _lamp(main.pivot, lamp, hm, Vector3(x, hy, front - 0.02))
-        _lamp(main.pivot, lamp, tm, Vector3(x, hy + 0.1, rear + 0.02))
         var b = MeshInstance3D.new()
         b.mesh = cone
         b.material_override = beam_mat
@@ -188,7 +190,7 @@ func _update_car_lights(d):
     var a = (1.0 - d) * 0.2
     beam_mat.albedo_color = Color(1.0, 0.95, 0.75, a)
     for b in beams:
-        b.visible = a > 0.01
+        b.visible = a > 0.01 and main.cam_mode == 0
 
 func _make_arrows():
     var vp = get_viewport().get_visible_rect().size
@@ -328,3 +330,14 @@ func _bounds(node):
         for ch in cur.get_children():
             stack.append(ch)
     return result
+
+func _cockpit_fix():
+    var outside = (main.cam_mode == 0)
+    for l in lamps:
+        l.visible = outside
+    for p in main.smoke:
+        p.visible = outside
+    for f in main.flames:
+        f.visible = outside
+    for dm in main.dmg_smoke:
+        dm.visible = outside
