@@ -94,7 +94,7 @@ func _update_time(delta):
         env.ambient_light_color = Color(0.30, 0.33, 0.50).lerp(Color(0.8, 0.8, 0.85), d)
     for sp in spots:
         if d < 0.45:
-            sp.light_energy = 8.0
+            sp.light_energy = 16.0
         else:
             sp.light_energy = 0.0
 
@@ -144,8 +144,8 @@ func _make_headlights():
         var sp = SpotLight3D.new()
         sp.position = Vector3(x, 0.9, -2.2)
         sp.rotation_degrees = Vector3(-6.0, 0.0, 0.0)
-        sp.spot_range = 50.0
-        sp.spot_angle = 45.0
+        sp.spot_range = 70.0
+        sp.spot_angle = 55.0
         sp.light_energy = 0.0
         main.pivot.add_child(sp)
         spots.append(sp)
@@ -344,7 +344,7 @@ func _make_festival():
         m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         m.albedo_color = Color.from_hsv(float(i) / 6.0, 0.85, 1.0)
         mats.append(m)
-    for z in [-40.0, -100.0, -160.0, -220.0, -280.0]:
+    for z in []:
         for i in range(17):
             var t = float(i) / 16.0
             var b = MeshInstance3D.new()

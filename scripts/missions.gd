@@ -338,6 +338,7 @@ func _update_chase(delta, pp):
     marker.position = Vector3(chaser.position.x, 15.0, chaser.position.z)
     var d = Vector2(pp.x - chaser.position.x, pp.z - chaser.position.z).length()
     _set_pointer(pp, chaser.position, d)
+    marker.visible = d > 25.0
     if d < 9.0:
         catch_t += delta
     else:
