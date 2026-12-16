@@ -13,7 +13,7 @@ const SHOP_TURN = 0.0
 const HOUSE_TURN = 0.0
 const TREE_SINK = 0.3
 const SEG = 20.0
-const SEGS = 20
+const SEGS = 50
 
 var obstacles = []
 var stations = []
@@ -26,7 +26,7 @@ func _ready():
         _spawn_road(10.0 - i * SEG)
     var w = road_half
     var bx = w + 8.0
-    for i in range(10):
+    for i in range(30):
         var z = -10.0 - i * 30.0
         var shop_left = (i % 2 == 0)
         var a = SHOP if shop_left else HOUSE
@@ -35,17 +35,18 @@ func _ready():
         var tb = HOUSE_TURN if shop_left else SHOP_TURN
         _spawn(a, Vector3(-bx, 0, z), ta, 12.0, false, 1, 0.0)
         _spawn(b, Vector3(bx, 0, z - 15.0), tb + PI, 12.0, false, 1, 0.0)
-    for i in range(4):
+    for i in range(12):
         _spawn(STALL, Vector3(-w * 0.9, 0, -25.0 - i * 70.0), PI / 2.0, 3.5, false, 1, 0.0)
     _spawn(BUS, Vector3(w * 0.92, 0, -60.0), -PI, 5.0, false, 1, 0.0)
     _spawn(SIGNAL, Vector3(w * 0.95, 0, -120.0), 0.0, 5.0, true, 2, 0.0)
     _spawn(SIGNAL, Vector3(-w * 0.95, 0, -240.0), 0.0, 5.0, true, 2, 0.0)
-    for i in range(9):
+    for i in range(24):
         var side = -1.0 if i % 2 == 0 else 1.0
-        var pos = Vector3(side * rng.randf_range(w + 14.0, w + 34.0), 0, rng.randf_range(-300.0, 10.0))
+        var pos = Vector3(side * rng.randf_range(w + 14.0, w + 34.0), 0, rng.randf_range(-950.0, 10.0))
         var h = rng.randf_range(6.0, 9.0)
         _spawn(TREE, pos, rng.randf_range(0.0, TAU), h, true, 2, h * TREE_SINK)
     _make_station(-(w + 10.0), -145.0)
+    _make_station(-(w + 10.0), -715.0)
 
 func _box(size, pos, color):
     var m = MeshInstance3D.new()

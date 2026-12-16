@@ -81,12 +81,12 @@ func _make_world():
 
     var ground = MeshInstance3D.new()
     var plane = PlaneMesh.new()
-    plane.size = Vector2(600, 600)
+    plane.size = Vector2(600, 1600)
     ground.mesh = plane
     var gmat = StandardMaterial3D.new()
     gmat.albedo_color = Color(0.25, 0.45, 0.22)
     ground.material_override = gmat
-    ground.position = Vector3(0, -0.02, -150)
+    ground.position = Vector3(0, -0.02, -500)
     add_child(ground)
 
 func _add_city():

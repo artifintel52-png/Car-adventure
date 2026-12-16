@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/world.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/perf.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/progress.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/missions.gd" id="7"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
@@ -32,3 +33,6 @@ script = ExtResource("5")
 
 [node name="Progress" type="Node3D" parent="."]
 script = ExtResource("6")
+
+[node name="Missions" type="Node3D" parent="."]
+script = ExtResource("7")

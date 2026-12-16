@@ -268,10 +268,10 @@ func _move_traffic(delta):
                     target = min(target, max(0.0, (gap - 3.0) * 0.8))
         v["speed"] = move_toward(v["speed"], target, 8.0 * delta)
         n.position.z += dir * v["speed"] * delta
-        if dir < 0.0 and n.position.z < -395.0:
+        if dir < 0.0 and n.position.z < -995.0:
             n.position.z = 25.0
         elif dir > 0.0 and n.position.z > 35.0:
-            n.position.z = -385.0
+            n.position.z = -985.0
 
 func _set_traffic(on):
     traffic_on = on
@@ -288,7 +288,7 @@ func _set_traffic(on):
         c["node"].visible = on
         if on:
             c["dir"] = 1.0
-            c["node"].position = Vector3(-w * 0.95, 0, randf_range(-270.0, -30.0))
+            c["node"].position = Vector3(-w * 0.95, 0, randf_range(-900.0, -30.0))
         else:
             c["node"].position.x = 5000.0
 
@@ -323,7 +323,7 @@ func _move_crossers(delta):
                 c["state"] = 0
                 c["t"] = randf_range(8.0, 18.0)
                 c["dir"] = -c["dir"]
-                n.position.z = randf_range(-270.0, -30.0)
+                n.position.z = randf_range(-900.0, -30.0)
         if c["ap"] != null:
             if c["state"] == 1:
                 c["ap"].speed_scale = 1.0
