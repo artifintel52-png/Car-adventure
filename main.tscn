@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/look.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/town.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/atlas.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/alur.gd" id="11"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
@@ -48,3 +49,6 @@ script = ExtResource("9")
 
 [node name="Atlas" type="Node3D" parent="."]
 script = ExtResource("10")
+
+[node name="Alur" type="Node3D" parent="."]
+script = ExtResource("11")

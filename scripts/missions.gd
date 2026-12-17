@@ -50,7 +50,7 @@ func _process(delta):
     if not prog.inited:
         return
     var st = race.state
-    btn_root.visible = (st == 3 and not board_open and not prog.garage_open and not race.credits_open)
+    btn_root.visible = (st == 3 and not board_open and not prog.garage_open and not race.credits_open and not bool(Engine.get_meta("alur", false)))
     if active >= 0 and st != 3:
         _end()
     var on = active >= 0

@@ -41,7 +41,7 @@ func _process(delta):
     if not mis.inited or not prog.inited:
         return
     var free = (race.state == 3)
-    btn_root.visible = (free and mis.active < 0 and not map_open and not race.credits_open)
+    btn_root.visible = (free and mis.active < 0 and not map_open and not race.credits_open and not bool(Engine.get_meta("alur", false)))
     strip_root.visible = free
     gps_arrow.visible = (free and gps >= 0)
     gps_label.visible = gps_arrow.visible

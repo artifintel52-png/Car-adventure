@@ -329,7 +329,7 @@ func _make_ui():
     dim.color = Color(0.02, 0.03, 0.06, 0.92)
     menu_root.add_child(dim)
     var title = _label(menu_root, Vector2(vp.x * 0.5 - 420.0, 160.0), 96)
-    title.text = "CAR ADVENTURE B23"
+    title.text = "CAR ADVENTURE B24"
     rect_race = Rect2(vp.x * 0.5 - 360.0, 450.0, 320.0, 140.0)
     rect_free = Rect2(vp.x * 0.5 + 40.0, 450.0, 320.0, 140.0)
     _button(menu_root, rect_race, "RACE", 44)
@@ -410,6 +410,8 @@ func _input(event):
 
 func _show_menu():
     state = -1
+    Engine.set_meta("ox", 0.0)
+    Engine.set_meta("alur", false)
     menu_root.visible = true
     main.set_process(false)
     msg_label.text = ""
@@ -439,7 +441,7 @@ func _start_free():
     main.set_process(true)
 
 func _place_car():
-    main.pivot.global_position = Vector3(0, 0, 0)
+    main.pivot.global_position = Vector3(float(Engine.get_meta("ox", 0.0)), 0, 0)
     main.pivot.rotation = Vector3.ZERO
     main.speed = 0.0
     main.vel = Vector3.ZERO
