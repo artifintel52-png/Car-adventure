@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://scripts/atlas.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/alur.gd" id="11"]
 [ext_resource type="Script" path="res://scripts/alur2.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/track.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/track2.gd" id="14"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
@@ -56,3 +58,9 @@ script = ExtResource("11")
 
 [node name="Alur2" type="Node3D" parent="."]
 script = ExtResource("12")
+
+[node name="Track" type="Node3D" parent="."]
+script = ExtResource("13")
+
+[node name="Track2" type="Node3D" parent="."]
+script = ExtResource("14")
