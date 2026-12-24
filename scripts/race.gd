@@ -329,7 +329,7 @@ func _make_ui():
     dim.color = Color(0.02, 0.03, 0.06, 0.92)
     menu_root.add_child(dim)
     var title = _label(menu_root, Vector2(vp.x * 0.5 - 420.0, 160.0), 96)
-    title.text = "CAR ADVENTURE B26"
+    title.text = "CAR ADVENTURE B27"
     rect_race = Rect2(vp.x * 0.5 - 360.0, 450.0, 320.0, 140.0)
     rect_free = Rect2(vp.x * 0.5 + 40.0, 450.0, 320.0, 140.0)
     _button(menu_root, rect_race, "RACE", 44)
@@ -413,6 +413,7 @@ func _show_menu():
     Engine.set_meta("ox", 0.0)
     Engine.set_meta("alur", false)
     Engine.set_meta("trk", false)
+    Engine.set_meta("trf", false)
     menu_root.visible = true
     main.set_process(false)
     msg_label.text = ""

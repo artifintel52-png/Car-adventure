@@ -43,6 +43,10 @@ var nitro = 60.0
 var nitro_on = false
 var hit_cd = 0.0
 var grip_mult = 1.0
+var lock_turn = false
+var steer_in = 0.0
+var cam_off = Vector3(0, 2.2, 5.5)
+var look_off = Vector3(0, 1.0, 0)
 var speed_mult = 1.0
 var accel_mult = 1.0
 var brake_mult = 1.0
@@ -375,6 +379,9 @@ func _process(delta):
             if abs(tilt) > 0.8:
                 steer = clamp(tilt / 4.0, -1.0, 1.0)
 
+    steer_in = steer
+    if lock_turn:
+        steer = 0.0
     nitro_on = nbtn and nitro > 0.0 and fuel > 0.0
     if nitro_on:
         nitro = max(0.0, nitro - 35.0 * delta)
@@ -480,9 +487,9 @@ func _process(delta):
         fov_target = 88.0
     cam.fov = lerp(cam.fov, fov_target, clamp(5.0 * delta, 0.0, 1.0))
     if cam_mode == 0:
-        var target_pos = pivot.global_position + pivot.global_transform.basis * Vector3(0, 2.2, 5.5)
+        var target_pos = pivot.global_position + pivot.global_transform.basis * cam_off
         cam.global_position = cam.global_position.lerp(target_pos, clamp(6.0 * delta, 0.0, 1.0))
-        cam.look_at(pivot.global_position + Vector3(0, 1.0, 0), Vector3.UP)
+        cam.look_at(pivot.global_position + look_off, Vector3.UP)
     else:
         cam.global_transform = pivot.global_transform * Transform3D(Basis(), Vector3(0, 1.15, -0.2))
 
