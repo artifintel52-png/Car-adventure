@@ -1,0 +1,8 @@
+Model Information:
+* title:	Kia K3 Hatchback (2024)
+* source:	https://sketchfab.com/3d-models/kia-k3-hatchback-2024-39a5751740be463fa699493a80ce9530
+* author:	geyges (https://sketchfab.com/geyges)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works

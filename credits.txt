@@ -124,6 +124,69 @@ This work is based on "Old Tree" (https://sketchfab.com/3d-models/old-tree-57939
 -----
 
 Model Information:
+* title:	Kia K3 Hatchback (2024)
+* source:	https://sketchfab.com/3d-models/kia-k3-hatchback-2024-39a5751740be463fa699493a80ce9530
+* author:	geyges (https://sketchfab.com/geyges)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works
+
+-----
+
+Model Information:
+* title:	Low Poly Car Muscle Car 2 (stanced)
+* source:	https://sketchfab.com/3d-models/low-poly-car-muscle-car-2-stanced-725d20cd7d55483392d5f7d60215f5ec
+* author:	the_86_guy (https://sketchfab.com/the_86_guy)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Low Poly Car Muscle Car 2 (stanced)" (https://sketchfab.com/3d-models/low-poly-car-muscle-car-2-stanced-725d20cd7d55483392d5f7d60215f5ec) by the_86_guy (https://sketchfab.com/the_86_guy) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Predator LTA Military Vehicle
+* source:	https://sketchfab.com/3d-models/predator-lta-military-vehicle-93e430f5279e4139ab82e6aa791f2157
+* author:	Vijaysarathi (https://sketchfab.com/vjprojects2020)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Predator LTA Military Vehicle" (https://sketchfab.com/3d-models/predator-lta-military-vehicle-93e430f5279e4139ab82e6aa791f2157) by Vijaysarathi (https://sketchfab.com/vjprojects2020) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Oldsmobile Cutlass Supreme Sedan '71
+* source:	https://sketchfab.com/3d-models/oldsmobile-cutlass-supreme-sedan-71-78f76d386a4341b0b71745bdc50fd5ab
+* author:	Barbo (https://sketchfab.com/barbo-autos)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Oldsmobile Cutlass Supreme Sedan '71" (https://sketchfab.com/3d-models/oldsmobile-cutlass-supreme-sedan-71-78f76d386a4341b0b71745bdc50fd5ab) by Barbo (https://sketchfab.com/barbo-autos) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Cheetah '84 - Low poly Model
+* source:	https://sketchfab.com/3d-models/cheetah-84-low-poly-model-c967ab4abbc54ae4b7933fd81a86c99c
+* author:	Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Cheetah '84 - Low poly Model" (https://sketchfab.com/3d-models/cheetah-84-low-poly-model-c967ab4abbc54ae4b7933fd81a86c99c) by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
 * title:	Urban '10 Cop Enforcer - Low poly model
 * source:	https://sketchfab.com/3d-models/urban-10-cop-enforcer-low-poly-model-745830362bb342128ef6509345606ffe
 * author:	Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky)
@@ -134,5 +197,96 @@ Model License:
 
 If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
 This work is based on "Urban '10 Cop Enforcer - Low poly model" (https://sketchfab.com/3d-models/urban-10-cop-enforcer-low-poly-model-745830362bb342128ef6509345606ffe) by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Chennai Auto
+* source:	https://sketchfab.com/3d-models/chennai-auto-d9d910b23dc94b22be33c88dd957103c
+* author:	Mithun_Rajan (https://sketchfab.com/Mithun_Rajan)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Chennai Auto" (https://sketchfab.com/3d-models/chennai-auto-d9d910b23dc94b22be33c88dd957103c) by Mithun_Rajan (https://sketchfab.com/Mithun_Rajan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Sports Bike
+* source:	https://sketchfab.com/3d-models/sports-bike-a80259b859c842d5824c25c61e0fc421
+* author:	Futurealiti (https://sketchfab.com/futurealiti)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Sports Bike" (https://sketchfab.com/3d-models/sports-bike-a80259b859c842d5824c25c61e0fc421) by Futurealiti (https://sketchfab.com/futurealiti) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	(FREE) Żuk 3D model
+* source:	https://sketchfab.com/3d-models/free-zuk-3d-model-bb4OJb5V4L0hgYjM3vtGvPB7ZMt
+* author:	Karol Miklas (https://sketchfab.com/karolmiklas)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "(FREE) Żuk 3D model" (https://sketchfab.com/3d-models/free-zuk-3d-model-bb4OJb5V4L0hgYjM3vtGvPB7ZMt) by Karol Miklas (https://sketchfab.com/karolmiklas) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Etalon A079 bus low poly easy stylised
+* source:	https://sketchfab.com/3d-models/etalon-a079-bus-low-poly-easy-stylised-a1a4bc64ec224ba18208829f36a8d47d
+* author:	Dzhusi one (https://sketchfab.com/dzhusione)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Etalon A079 bus low poly easy stylised" (https://sketchfab.com/3d-models/etalon-a079-bus-low-poly-easy-stylised-a1a4bc64ec224ba18208829f36a8d47d) by Dzhusi one (https://sketchfab.com/dzhusione) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	CARBON MOTORS E7 TAXI (Cities Skylines)
+* source:	https://sketchfab.com/3d-models/carbon-motors-e7-taxi-cities-skylines-210f95a0ea374c4fbdd27849f8c3c7a0
+* author:	TSB3DMODELS (https://sketchfab.com/TSB3DMODELS)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "CARBON MOTORS E7 TAXI (Cities Skylines)" (https://sketchfab.com/3d-models/carbon-motors-e7-taxi-cities-skylines-210f95a0ea374c4fbdd27849f8c3c7a0) by TSB3DMODELS (https://sketchfab.com/TSB3DMODELS) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	Tata Signa Cargo Truck | Low Poly Game Ready PBR
+* source:	https://sketchfab.com/3d-models/tata-signa-cargo-truck-low-poly-game-ready-pbr-a5c03c1a1c2c4b21b7db6192b1ef8718
+* author:	kevin_k_5124 (https://sketchfab.com/kevin_k_5124)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Tata Signa Cargo Truck | Low Poly Game Ready PBR" (https://sketchfab.com/3d-models/tata-signa-cargo-truck-low-poly-game-ready-pbr-a5c03c1a1c2c4b21b7db6192b1ef8718) by kevin_k_5124 (https://sketchfab.com/kevin_k_5124) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+-----
+
+Model Information:
+* title:	David Brown 25D tractor
+* source:	https://sketchfab.com/3d-models/david-brown-25d-tractor-85720bad20b341ec8508ddbc84f11795
+* author:	Lassi Kaukonen (https://sketchfab.com/thesidekick)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "David Brown 25D tractor" (https://sketchfab.com/3d-models/david-brown-25d-tractor-85720bad20b341ec8508ddbc84f11795) by Lassi Kaukonen (https://sketchfab.com/thesidekick) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 -----
 

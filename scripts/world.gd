@@ -194,6 +194,9 @@ func _wheels(parent, width, length):
             parent.add_child(m)
 
 func _build_vehicle(kind, rng):
+    var fm = get_parent().get_node("Fleet").make(kind)
+    if fm != null:
+        return fm
     var h = Node3D.new()
     var col = Color.from_hsv(rng.randf(), 0.6, 0.85)
     var glass = Color(0.15, 0.2, 0.25)

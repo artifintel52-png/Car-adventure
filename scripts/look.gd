@@ -190,7 +190,7 @@ func _update_car_lights(d):
     var a = (1.0 - d) * 0.2
     beam_mat.albedo_color = Color(1.0, 0.95, 0.75, a)
     for b in beams:
-        b.visible = a > 0.01 and main.cam_mode == 0
+        b.visible = a > 0.01 and main.cam_mode == 0 and main.get_node("Fleet").is_police()
 
 func _make_arrows():
     var vp = get_viewport().get_visible_rect().size
@@ -334,7 +334,7 @@ func _bounds(node):
 func _cockpit_fix():
     var outside = (main.cam_mode == 0)
     for l in lamps:
-        l.visible = outside
+        l.visible = outside and main.get_node("Fleet").is_police()
     for p in main.smoke:
         p.visible = outside
     for f in main.flames:

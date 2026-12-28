@@ -346,19 +346,23 @@ func _truck():
     return h
 
 func _make_vehicles():
-    var spec = ["car", "car", "car", "car", "car", "car", "car", "car", "pickup", "pickup", "truck", "truck", "truck", "bus", "bus", "car"]
+    var spec = ["car", "car", "taxi", "car", "car", "van", "car", "taxi", "pickup", "van", "truck", "truck", "truck", "bus", "bus", "tractor", "bike", "car"]
     for i in range(spec.size()):
         var kind = spec[i]
         var h = null
         var ln = 4.5
         if kind == "truck":
-            h = _truck()
+            h = main.get_node("Fleet").make("truck")
+            if h == null:
+                h = _truck()
             ln = 11.0
         elif kind == "bus":
             h = world._build_vehicle("bus", rng)
             ln = 10.0
         else:
-            h = world._build_vehicle("car", rng)
+            h = main.get_node("Fleet").make(kind)
+            if h == null:
+                h = world._build_vehicle("car", rng)
         add_child(h)
         _range(h, 700.0)
         var offs = [0.0]
@@ -392,6 +396,8 @@ func _respawn(v, z):
         v["v"] = rng.randf_range(12.0, 18.0)
     elif kind == "bus":
         v["v"] = rng.randf_range(15.0, 20.0)
+    elif kind == "tractor":
+        v["v"] = rng.randf_range(7.0, 11.0)
     elif kind == "pickup":
         v["v"] = rng.randf_range(15.0, 22.0)
     else:

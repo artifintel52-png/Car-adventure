@@ -174,6 +174,9 @@ func _apply_stats():
     main.nitro_pow = 1.0 + 0.12 * parts[3]
     main.handling_mult = 1.0 + 0.04 * parts[4]
     main.dmg_mult = 1.0 - 0.08 * parts[4]
+    var fl = main.get_node_or_null("Fleet")
+    if fl != null:
+        fl.apply_bonus()
 
 func _apply_paint():
     var n = _tint(main.car, paint_colors[paint_sel])

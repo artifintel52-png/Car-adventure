@@ -1,0 +1,11 @@
+Model Information:
+* title:	Predator LTA Military Vehicle
+* source:	https://sketchfab.com/3d-models/predator-lta-military-vehicle-93e430f5279e4139ab82e6aa791f2157
+* author:	Vijaysarathi (https://sketchfab.com/vjprojects2020)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Predator LTA Military Vehicle" (https://sketchfab.com/3d-models/predator-lta-military-vehicle-93e430f5279e4139ab82e6aa791f2157) by Vijaysarathi (https://sketchfab.com/vjprojects2020) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
