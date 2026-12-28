@@ -153,6 +153,9 @@ func _model(nm):
         yaw = PI * 0.5
     wrap.rotation.y = yaw + turn[nm]
     _range(h, 200.0)
+    var wz = get_parent().get_node_or_null("Wheels")
+    if wz != null:
+        wz.rig(h, Basis.IDENTITY, nm, null)
     return h
 
 func _lb(node, xf, acc):

@@ -154,6 +154,9 @@ func _make_ai():
         var inst = scn.instantiate()
         inst.transform = Transform3D(main.car_base_basis, Vector3.ZERO)
         holder.add_child(inst)
+        var wz = main.get_node_or_null("Wheels")
+        if wz != null:
+            wz.rig(inst, main.car_base_basis.inverse(), "police", null)
         ais.append({"node": holder, "speed": 0.0, "vmax": AI_SPEEDS[i], "lane": AI_LANES[i], "finished": false})
         main.life_node.movers.append({"node": holder, "r": 1.6})
 
@@ -329,7 +332,7 @@ func _make_ui():
     dim.color = Color(0.02, 0.03, 0.06, 0.92)
     menu_root.add_child(dim)
     var title = _label(menu_root, Vector2(vp.x * 0.5 - 420.0, 160.0), 96)
-    title.text = "CAR ADVENTURE B29"
+    title.text = "CAR ADVENTURE B30"
     rect_race = Rect2(vp.x * 0.5 - 360.0, 450.0, 320.0, 140.0)
     rect_free = Rect2(vp.x * 0.5 + 40.0, 450.0, 320.0, 140.0)
     _button(menu_root, rect_race, "RACE", 44)
