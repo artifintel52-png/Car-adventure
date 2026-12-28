@@ -45,6 +45,7 @@ var hit_cd = 0.0
 var grip_mult = 1.0
 var lock_turn = false
 var steer_in = 0.0
+var wheel_val = 0.0
 var cam_off = Vector3(0, 2.2, 5.5)
 var look_off = Vector3(0, 1.0, 0)
 var speed_mult = 1.0
@@ -70,7 +71,7 @@ func _ready():
     _make_effects()
     _add_city()
     _make_ui()
-    set_ctrl(0)
+    set_ctrl(3)
     set_quality(1)
 
 func _make_world():
@@ -251,8 +252,8 @@ func _add_button(layer, key, text, rect):
 
 func set_ctrl(m):
     ctrl_mode = m
-    panels["left"].visible = (m != 2)
-    panels["right"].visible = (m != 2)
+    panels["left"].visible = (m != 2 and m != 3)
+    panels["right"].visible = (m != 2 and m != 3)
     panels["slider"].visible = (m == 2)
     slider_knob.visible = (m == 2)
 
@@ -260,6 +261,7 @@ func set_quality(q):
     quality = q
     var scales = [0.6, 0.8, 1.0]
     get_viewport().scaling_3d_scale = scales[q]
+    get_viewport().mesh_lod_threshold = [8.0, 3.0, 1.0][q]
     sun.shadow_enabled = (q == 2)
 
 func _input(event):
@@ -379,6 +381,8 @@ func _process(delta):
             if abs(tilt) > 0.8:
                 steer = clamp(tilt / 4.0, -1.0, 1.0)
 
+    if ctrl_mode == 3:
+        steer = wheel_val
     steer_in = steer
     if lock_turn:
         steer = 0.0

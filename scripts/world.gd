@@ -217,7 +217,7 @@ func _build_vehicle(kind, rng):
 func _make_vehicles():
     var rng = RandomNumberGenerator.new()
     rng.seed = 5
-    var kinds = ["car", "bus", "rick", "car", "rick", "car", "bus", "car", "rick", "car"]
+    var kinds = ["car", "bus", "rick", "car", "rick", "car"]
     for i in range(kinds.size()):
         var dir = -1.0
         if i % 2 == 1:

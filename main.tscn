@@ -72,3 +72,8 @@ script = ExtResource("14")
 
 [node name="Traffic" type="Node3D" parent="."]
 script = ExtResource("15")
+
+[ext_resource type="Script" path="res://scripts/wheel.gd" id="wheel_s"]
+
+[node name="Wheel" type="Node3D" parent="."]
+script = ExtResource("wheel_s")

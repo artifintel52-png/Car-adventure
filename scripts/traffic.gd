@@ -346,7 +346,7 @@ func _truck():
     return h
 
 func _make_vehicles():
-    var spec = ["car", "car", "taxi", "car", "car", "van", "car", "taxi", "pickup", "van", "truck", "truck", "truck", "bus", "bus", "tractor", "bike", "car"]
+    var spec = ["car", "taxi", "car", "van", "car", "pickup", "truck", "truck", "bus", "tractor", "bike", "car"]
     for i in range(spec.size()):
         var kind = spec[i]
         var h = null
@@ -364,7 +364,7 @@ func _make_vehicles():
             if h == null:
                 h = world._build_vehicle("car", rng)
         add_child(h)
-        _range(h, 700.0)
+        _range(h, 350.0)
         var offs = [0.0]
         if ln > 8.0:
             offs = [-ln * 0.33, 0.0, ln * 0.33]

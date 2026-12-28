@@ -3,7 +3,7 @@ extends Node3D
 const FINISH_Z = -300.0
 const CPS = [-60.0, -120.0, -180.0, -240.0, -300.0]
 const AI_SPEEDS = [34.0, 37.0]
-const AI_LANES = [-3.5, 3.5]
+const AI_LANES = [-6.0, 6.0]
 const CAR = "res://Art/Cars/police_mike/scene.gltf"
 const SND = "res://Audio/SFX"
 const MUS = "res://Audio/Music"
@@ -28,7 +28,7 @@ var credits_root
 var credits_label
 var credits_open = false
 var credits_y = 0.0
-var ctrl_i = 0
+var ctrl_i = 3
 var qual_i = 1
 var ctrl_label
 var qual_label
@@ -150,7 +150,7 @@ func _make_ai():
     for i in range(AI_SPEEDS.size()):
         var holder = Node3D.new()
         add_child(holder)
-        holder.position = Vector3(AI_LANES[i], 0, 0)
+        holder.position = Vector3(AI_LANES[i], 0, 6.0)
         var inst = scn.instantiate()
         inst.transform = Transform3D(main.car_base_basis, Vector3.ZERO)
         holder.add_child(inst)
@@ -329,7 +329,7 @@ func _make_ui():
     dim.color = Color(0.02, 0.03, 0.06, 0.92)
     menu_root.add_child(dim)
     var title = _label(menu_root, Vector2(vp.x * 0.5 - 420.0, 160.0), 96)
-    title.text = "CAR ADVENTURE B28"
+    title.text = "CAR ADVENTURE B29"
     rect_race = Rect2(vp.x * 0.5 - 360.0, 450.0, 320.0, 140.0)
     rect_free = Rect2(vp.x * 0.5 + 40.0, 450.0, 320.0, 140.0)
     _button(menu_root, rect_race, "RACE", 44)
@@ -338,7 +338,7 @@ func _make_ui():
     rect_ctrl = Rect2(x0, 640.0, 400.0, 140.0)
     rect_qual = Rect2(x0 + 440.0, 640.0, 400.0, 140.0)
     rect_cred = Rect2(x0 + 880.0, 640.0, 400.0, 140.0)
-    ctrl_label = _button(menu_root, rect_ctrl, "CONTROLS\nBUTTONS", 34)
+    ctrl_label = _button(menu_root, rect_ctrl, "CONTROLS\nWHEEL", 34)
     qual_label = _button(menu_root, rect_qual, "QUALITY\nMEDIUM", 34)
     _button(menu_root, rect_cred, "CREDITS", 34)
     _make_credits(layer, vp)
@@ -372,8 +372,8 @@ func _input(event):
                 _start_free()
             elif rect_ctrl.has_point(p):
                 _play(click, 1.0)
-                var cn = ["BUTTONS", "TILT", "SLIDER"]
-                ctrl_i = (ctrl_i + 1) % 3
+                var cn = ["BUTTONS", "TILT", "SLIDER", "WHEEL"]
+                ctrl_i = (ctrl_i + 1) % 4
                 main.set_ctrl(ctrl_i)
                 ctrl_label.text = "CONTROLS\n" + cn[ctrl_i]
             elif rect_qual.has_point(p):
@@ -468,7 +468,7 @@ func _reset():
         t.color = Color(1.0, 0.85, 0.1)
     _place_car()
     for a in ais:
-        a["node"].position = Vector3(a["lane"], 0, 0)
+        a["node"].position = Vector3(a["lane"], 0, 6.0)
         a["speed"] = 0.0
         a["finished"] = false
     main.set_process(false)

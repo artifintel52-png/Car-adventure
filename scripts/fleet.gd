@@ -83,12 +83,12 @@ func _ensure():
     rng.seed = 7
     turn["police"] = 0.0
     turn["jeep"] = 0.0
-    turn["sedan"] = 0.0
+    turn["sedan"] = 3.14159
     turn["sports"] = 0.0
-    turn["hatchback"] = 0.0
+    turn["hatchback"] = 3.14159
     turn["muscle"] = 0.0
     turn["rickshaw"] = 0.0
-    turn["bus"] = 0.0
+    turn["bus"] = 3.14159
     turn["truck"] = 0.0
     turn["tractor"] = 0.0
     turn["bike"] = 0.0
@@ -152,7 +152,7 @@ func _model(nm):
     if box.size.x > box.size.z:
         yaw = PI * 0.5
     wrap.rotation.y = yaw + turn[nm]
-    _range(h, 450.0)
+    _range(h, 200.0)
     return h
 
 func _lb(node, xf, acc):
@@ -171,6 +171,9 @@ func _range(node, dist_end):
         _range(ch, dist_end)
 
 func _apply_selection():
+    for ch in main.car.get_children():
+        if not orig.has(ch):
+            ch.queue_free()
     if holder != null:
         holder.queue_free()
         holder = null
