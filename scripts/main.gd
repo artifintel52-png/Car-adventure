@@ -69,6 +69,7 @@ func _ready():
     cam.near = 0.05
     _make_world()
     _make_effects()
+    _apply_vfx()
     _add_city()
     _make_ui()
     set_ctrl(3)
@@ -505,3 +506,40 @@ func _process(delta):
         wtxt = "   W " + str(snapped(city_node.road_half, 0.1))
     speed_label.text = str(int(abs(speed) * 3.6)) + " km/h" + wtxt
     drift_label.text = "DRIFT!" if drifting else ""
+
+func _fx_apply(p, file, size, col, additive, grow):
+    var path = "res://VFX/particles/" + file
+    if not ResourceLoader.exists(path):
+        return
+    var q = QuadMesh.new()
+    q.size = Vector2(size, size)
+    var m = StandardMaterial3D.new()
+    m.albedo_texture = load(path)
+    m.albedo_color = col
+    m.vertex_color_use_as_albedo = true
+    m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+    m.billboard_keep_scale = true
+    if additive:
+        m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+    q.material = m
+    p.mesh = q
+    var g = Gradient.new()
+    g.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+    g.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.0)])
+    p.color_ramp = g
+    var c = Curve.new()
+    c.add_point(Vector2(0.0, 0.5))
+    c.add_point(Vector2(1.0, grow))
+    p.scale_amount_curve = c
+    p.angle_min = 0.0
+    p.angle_max = 360.0
+
+func _apply_vfx():
+    for p in smoke:
+        _fx_apply(p, "smoke_05.png", 1.6, Color(0.9, 0.9, 0.9, 0.7), false, 1.6)
+    for f in flames:
+        _fx_apply(f, "flame_03.png", 1.2, Color(1.0, 0.75, 0.35, 1.0), true, 0.5)
+    for d in dmg_smoke:
+        _fx_apply(d, "smoke_08.png", 2.0, Color(0.25, 0.25, 0.25, 0.85), false, 1.6)
