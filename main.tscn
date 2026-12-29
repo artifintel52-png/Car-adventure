@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://scripts/wheel.gd" id="wheel_s"]
 [ext_resource type="Script" path="res://scripts/wheels.gd" id="wheels_s"]
 
+[ext_resource type="Script" path="res://scripts/skin.gd" id="skin_s"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
 
@@ -83,3 +85,6 @@ script = ExtResource("wheel_s")
 
 [node name="Wheels" type="Node3D" parent="."]
 script = ExtResource("wheels_s")
+
+[node name="Skin" type="Node3D" parent="."]
+script = ExtResource("skin_s")

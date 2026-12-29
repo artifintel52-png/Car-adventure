@@ -42,6 +42,7 @@ var fuel = 100.0
 var nitro = 60.0
 var nitro_on = false
 var hit_cd = 0.0
+var spark_fx = null
 var grip_mult = 1.0
 var lock_turn = false
 var steer_in = 0.0
@@ -308,6 +309,7 @@ func _damage():
     hit_cd = 0.4
     var amount = clamp(abs(speed) * 0.5, 3.0, 25.0) * dmg_mult
     health = max(0.0, health - amount)
+    _sparks()
 
 func _collide():
     if city_node == null:
@@ -543,3 +545,22 @@ func _apply_vfx():
         _fx_apply(f, "flame_03.png", 1.2, Color(1.0, 0.75, 0.35, 1.0), true, 0.5)
     for d in dmg_smoke:
         _fx_apply(d, "smoke_08.png", 2.0, Color(0.25, 0.25, 0.25, 0.85), false, 1.6)
+
+func _sparks():
+    if spark_fx == null:
+        spark_fx = CPUParticles3D.new()
+        spark_fx.amount = 24
+        spark_fx.lifetime = 0.5
+        spark_fx.one_shot = true
+        spark_fx.explosiveness = 1.0
+        spark_fx.direction = Vector3(0, 1, 0)
+        spark_fx.spread = 70.0
+        spark_fx.initial_velocity_min = 4.0
+        spark_fx.initial_velocity_max = 9.0
+        spark_fx.gravity = Vector3(0, -12.0, 0)
+        spark_fx.emitting = false
+        pivot.add_child(spark_fx)
+        spark_fx.position = Vector3(0, 0.6, -2.0)
+        _fx_apply(spark_fx, "spark_03.png", 0.5, Color(1.0, 0.8, 0.4, 1.0), true, 0.4)
+    spark_fx.restart()
+    spark_fx.emitting = true
