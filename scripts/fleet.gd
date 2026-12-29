@@ -182,6 +182,7 @@ func _apply_selection():
         holder = null
     for o in orig:
         o.visible = (sel == 0)
+    _fit_len()
     if sel == 0:
         return
     var h = _model(CARS[sel])
@@ -328,3 +329,10 @@ func _input(event):
         if rect_btn.has_point(p):
             get_viewport().set_input_as_handled()
             _open()
+
+func _fit_len():
+    var ln = 4.6
+    if sel > 0:
+        var info = REG[CARS[sel]]
+        ln = info["len"]
+    main._fit_fx(ln)

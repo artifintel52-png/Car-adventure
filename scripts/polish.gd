@@ -8,6 +8,7 @@ var font = null
 var click = null
 var bars_done = false
 var ground_done = false
+var diag_done = false
 
 func _process(delta):
     clock += delta
@@ -30,7 +31,7 @@ func _setup():
     var sp = _find_file("res://UI/uipack/Sounds", ["click"], [".ogg", ".wav", ".mp3"])
     if sp == null:
         sp = _find_file("res://UI/uipack/Sounds", [], [".ogg", ".wav", ".mp3"])
-    if sp != null:
+    if false and sp != null:
         click = AudioStreamPlayer.new()
         click.stream = load(sp)
         click.volume_db = -6.0
@@ -64,6 +65,7 @@ func _scan_all():
     _bars()
     _fire()
     _ground()
+    _diag_once()
     if font != null:
         _scan_fonts(main)
         for ch in main.get_children():
@@ -175,3 +177,33 @@ func _input(event):
                     return
                 click.play()
                 return
+
+func _diag_once():
+    if diag_done or not ground_done:
+        return
+    diag_done = true
+    _diag()
+
+func _count_ground(n):
+    var c = 0
+    for ch in n.get_children():
+        if ch is MeshInstance3D and ch.mesh is PlaneMesh:
+            var mat = ch.material_override
+            if mat is StandardMaterial3D and mat.albedo_texture != null:
+                c += 1
+    return c
+
+func _diag():
+    var look = main.get_node("Look")
+    var sky = "PROCEDURAL"
+    if look.sky_mat is PanoramaSkyMaterial:
+        sky = "HDR"
+    var gp = _find_file("res://Art/Textures", ["grass"], [".jpg", ".png"])
+    var g = "NONE"
+    if gp != null:
+        g = gp.get_file()
+    var cnt = _count_ground(main)
+    for ch in main.get_children():
+        if ch is Node3D and ch.get_script() != null:
+            cnt += _count_ground(ch)
+    main.get_node("Progress")._toast("SKY " + sky + "  GRASS " + g + "  GROUND " + str(cnt), 7.0)

@@ -44,12 +44,14 @@ var nitro_on = false
 var hit_cd = 0.0
 var spark_fx = null
 var star_fx = null
+var rev_t = 0.0
+var rev_want = 0.0
 var fire_fx = null
 var grip_mult = 1.0
 var lock_turn = false
 var steer_in = 0.0
 var wheel_val = 0.0
-var cam_off = Vector3(0, 2.2, 5.5)
+var cam_off = Vector3(0, 3.0, 7.2)
 var look_off = Vector3(0, 1.0, 0)
 var speed_mult = 1.0
 var accel_mult = 1.0
@@ -491,14 +493,14 @@ func _process(delta):
             _add_skid()
 
     car.visible = (cam_mode == 0)
-    var fov_target = 75.0
+    var fov_target = 85.0
     if nitro_on:
-        fov_target = 88.0
+        fov_target = 98.0
     cam.fov = lerp(cam.fov, fov_target, clamp(5.0 * delta, 0.0, 1.0))
     if cam_mode == 0:
-        var target_pos = pivot.global_position + pivot.global_transform.basis * cam_off
+        var target_pos = pivot.global_position + pivot.global_transform.basis * _cam_off_now(delta)
         cam.global_position = cam.global_position.lerp(target_pos, clamp(6.0 * delta, 0.0, 1.0))
-        cam.look_at(pivot.global_position + look_off, Vector3.UP)
+        cam.look_at(pivot.global_position + _look_off_now(), Vector3.UP)
     else:
         cam.global_transform = pivot.global_transform * Transform3D(Basis(), Vector3(0, 1.15, -0.2))
 
@@ -544,7 +546,7 @@ func _apply_vfx():
     for p in smoke:
         _fx_apply(p, "smoke_05.png", 1.6, Color(0.9, 0.9, 0.9, 0.7), false, 1.6)
     for f in flames:
-        _fx_apply(f, "flame_03.png", 1.2, Color(1.0, 0.75, 0.35, 1.0), true, 0.5)
+        _fx_apply(f, "flame_03.png", 1.6, Color(1.0, 0.75, 0.35, 1.0), true, 0.5)
     for d in dmg_smoke:
         _fx_apply(d, "smoke_08.png", 2.0, Color(0.25, 0.25, 0.25, 0.85), false, 1.6)
 
@@ -585,3 +587,26 @@ func _stars():
         _fx_apply(star_fx, "star_06.png", 0.7, Color(1.0, 0.85, 0.3, 1.0), true, 0.5)
     star_fx.restart()
     star_fx.emitting = true
+
+func _cam_off_now(delta):
+    if lock_turn:
+        rev_want = 0.0
+    elif speed < -1.5:
+        rev_want = 1.0
+    elif speed > -0.5:
+        rev_want = 0.0
+    rev_t = move_toward(rev_t, rev_want, 2.0 * delta)
+    return Vector3(cam_off.x, cam_off.y, lerp(cam_off.z, -cam_off.z, rev_t))
+
+func _look_off_now():
+    return Vector3(look_off.x, look_off.y, lerp(look_off.z, -look_off.z, rev_t))
+
+func _fit_fx(length):
+    var back = length * 0.5
+    for p in smoke:
+        p.position.z = back - 0.7
+    for f in flames:
+        f.position.z = back + 0.05
+        f.position.y = 0.4
+    for dm in dmg_smoke:
+        dm.position.z = -(back - 1.0)

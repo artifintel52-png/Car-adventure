@@ -192,7 +192,7 @@ func _find_sound(folder, keys):
     return null
 
 func _make_audio():
-    engine = _sound(_find_sound(SND, ["engine_rev", "rev", "engine"]), true, -10.0)
+    engine = null
     screech = _sound(_find_sound(SND, ["screech", "tire", "skid"]), false, -6.0)
     crash = _sound(_find_sound(SND, ["crash", "impact"]), false, 0.0)
     horn = _sound(_find_sound(SND, ["horn"]), false, -3.0)
@@ -332,7 +332,7 @@ func _make_ui():
     dim.color = Color(0.02, 0.03, 0.06, 0.92)
     menu_root.add_child(dim)
     var title = _label(menu_root, Vector2(vp.x * 0.5 - 420.0, 160.0), 96)
-    title.text = "CAR ADVENTURE B36"
+    title.text = "CAR ADVENTURE B37"
     rect_race = Rect2(vp.x * 0.5 - 360.0, 450.0, 320.0, 140.0)
     rect_free = Rect2(vp.x * 0.5 + 40.0, 450.0, 320.0, 140.0)
     _button(menu_root, rect_race, "RACE", 44)

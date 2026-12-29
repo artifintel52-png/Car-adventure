@@ -347,7 +347,7 @@ func _cockpit_fix():
         dm.visible = outside
 
 func _new_sky_mat():
-    var path = "res://Art/Sky/sky_polyhaven_sunny.hdr"
+    var path = _find_hdr()
     if ResourceLoader.exists(path):
         var pm = PanoramaSkyMaterial.new()
         pm.panorama = load(path)
@@ -357,3 +357,15 @@ func _new_sky_mat():
 func _pano_energy(d):
     var rain = world.rain_amt
     sky_mat.energy_multiplier = lerp(0.05, 1.0, d) * (1.0 - 0.5 * rain)
+
+func _find_hdr():
+    var dir = DirAccess.open("res://Art/Sky")
+    if dir == null:
+        return ""
+    for f in dir.get_files():
+        var n = f
+        if n.ends_with(".import"):
+            n = n.substr(0, n.length() - 7)
+        if n.ends_with(".hdr") or n.ends_with(".exr"):
+            return "res://Art/Sky/" + n
+    return ""

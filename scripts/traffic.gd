@@ -466,7 +466,7 @@ func _start_run():
 func _leave():
     state = 0
     main.lock_turn = false
-    main.cam_off = Vector3(0, 2.2, 5.5)
+    main.cam_off = Vector3(0, 3.0, 7.2)
     main.look_off = Vector3(0, 1.0, 0)
     prog._apply_stats()
     msg_label.text = ""
