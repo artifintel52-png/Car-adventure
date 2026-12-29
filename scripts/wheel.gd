@@ -35,7 +35,7 @@ func _process(delta):
     if touch_idx == -1:
         ang = move_toward(ang, 0.0, 5.0 * delta)
     wheel.rotation = ang
-    main.wheel_val = clamp(ang / 1.3, -1.0, 1.0)
+    main.wheel_val = clamp(ang / 1.5, -1.0, 1.0)
 
 func _setup():
     var vp = get_viewport().get_visible_rect().size
@@ -105,4 +105,4 @@ func _input(event):
     elif event is InputEventScreenDrag and event.index == touch_idx:
         if event.position.distance_to(center) > 25.0:
             var d = wrapf(_a(event.position) - grab_a, -PI, PI)
-            ang = clamp(base_ang + d, -2.1, 2.1)
+            ang = clamp(base_ang + d, -1.5, 1.5)

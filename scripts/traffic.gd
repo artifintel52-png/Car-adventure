@@ -85,6 +85,8 @@ func _setup():
     _make_ui()
     for v in vehs:
         v["node"].position.x = 99999.0
+    for p in props:
+        p["node"].position.x = 99999.0
 
 func _rect(st, x0, x1, z0, z1, y, col):
     var a = Vector3(x0, y, z0)
@@ -470,6 +472,8 @@ func _leave():
     msg_label.text = ""
     for v in vehs:
         v["node"].position.x = 99999.0
+    for p in props:
+        p["node"].position.x = 99999.0
 
 func _tick(delta):
     var pz = main.pivot.global_position.z

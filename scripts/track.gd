@@ -332,6 +332,7 @@ func _make_ai():
         var h = world._build_vehicle("car", rng)
         add_child(h)
         _range(h, 300.0)
+        h.position = Vector3(TX, 0.0, 0.0)
         ais.append({"node": h, "s": 0.0, "lat": lanes[i], "lane": lanes[i], "v": 0.0, "vmax": vm[i], "finished": false})
 
 func _place_ai(ai):

@@ -267,12 +267,12 @@ func _move_traffic(delta):
         for o in vehicles:
             if o["node"] != n and o["dir"] == dir:
                 var gap = (o["node"].position.z - n.position.z) * dir - (o["len"] + vlen) * 0.5
-                if gap > 0.0 and gap < 14.0:
+                if gap < 14.0 and (o["node"].position.z - n.position.z) * dir > 0.0:
                     target = min(target, max(0.0, (gap - 3.0) * 0.8))
         v["speed"] = move_toward(v["speed"], target, 8.0 * delta)
         n.position.z += dir * v["speed"] * delta
         if dir < 0.0 and n.position.z < -995.0:
-            n.position.z = 25.0
+            n.position.z = _spawn_z(n, dir, 25.0)
         elif dir > 0.0 and n.position.z > 35.0:
             n.position.z = -985.0
 
@@ -487,3 +487,16 @@ func _play_first(inst):
             ap.play(nm)
             return ap
     return ap
+
+func _spawn_z(n, dir, z0):
+    var z = z0
+    for k in range(10):
+        var ok = true
+        for o in vehicles:
+            if o["node"] != n and o["dir"] == dir and abs(o["node"].position.z - z) < 16.0:
+                ok = false
+                break
+        if ok:
+            return z
+        z -= dir * 16.0
+    return z
