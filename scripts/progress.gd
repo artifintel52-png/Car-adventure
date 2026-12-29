@@ -122,6 +122,8 @@ func _save():
         f.store_string(JSON.stringify(data))
 
 func add_coins(n):
+    if main != null:
+        main._stars()
     coins += n
     dirty = true
 

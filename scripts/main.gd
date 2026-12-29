@@ -43,6 +43,8 @@ var nitro = 60.0
 var nitro_on = false
 var hit_cd = 0.0
 var spark_fx = null
+var star_fx = null
+var fire_fx = null
 var grip_mult = 1.0
 var lock_turn = false
 var steer_in = 0.0
@@ -564,3 +566,22 @@ func _sparks():
         _fx_apply(spark_fx, "spark_03.png", 0.5, Color(1.0, 0.8, 0.4, 1.0), true, 0.4)
     spark_fx.restart()
     spark_fx.emitting = true
+
+func _stars():
+    if star_fx == null:
+        star_fx = CPUParticles3D.new()
+        star_fx.amount = 18
+        star_fx.lifetime = 0.9
+        star_fx.one_shot = true
+        star_fx.explosiveness = 0.9
+        star_fx.direction = Vector3(0, 1, 0)
+        star_fx.spread = 60.0
+        star_fx.initial_velocity_min = 3.0
+        star_fx.initial_velocity_max = 6.0
+        star_fx.gravity = Vector3(0, -4.0, 0)
+        star_fx.emitting = false
+        pivot.add_child(star_fx)
+        star_fx.position = Vector3(0, 2.0, 0)
+        _fx_apply(star_fx, "star_06.png", 0.7, Color(1.0, 0.85, 0.3, 1.0), true, 0.5)
+    star_fx.restart()
+    star_fx.emitting = true

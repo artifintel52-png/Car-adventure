@@ -292,3 +292,5 @@ This work is based on "David Brown 25D tractor" (https://sketchfab.com/3d-models
 
 
 UI and particle graphics: Kenney (kenney.nl), CC0.
+
+Sky: Poly Haven (CC0). Ground textures: ambientCG (CC0).

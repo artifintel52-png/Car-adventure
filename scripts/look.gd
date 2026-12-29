@@ -77,9 +77,10 @@ func _theme():
 func _make_sky():
     if env == null:
         return
-    sky_mat = ProceduralSkyMaterial.new()
+    sky_mat = _new_sky_mat()
     var sk = Sky.new()
     sk.sky_material = sky_mat
+    sk.radiance_size = Sky.RADIANCE_SIZE_32
     env.sky = sk
     env.background_mode = Environment.BG_SKY
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -88,6 +89,9 @@ func _make_sky():
     env.adjustment_contrast = 1.06
 
 func _update_sky(s, d):
+    if sky_mat is PanoramaSkyMaterial:
+        _pano_energy(d)
+        return
     if sky_mat == null:
         return
     var rain = world.rain_amt
@@ -341,3 +345,15 @@ func _cockpit_fix():
         f.visible = outside
     for dm in main.dmg_smoke:
         dm.visible = outside
+
+func _new_sky_mat():
+    var path = "res://Art/Sky/sky_polyhaven_sunny.hdr"
+    if ResourceLoader.exists(path):
+        var pm = PanoramaSkyMaterial.new()
+        pm.panorama = load(path)
+        return pm
+    return ProceduralSkyMaterial.new()
+
+func _pano_energy(d):
+    var rain = world.rain_amt
+    sky_mat.energy_multiplier = lerp(0.05, 1.0, d) * (1.0 - 0.5 * rain)

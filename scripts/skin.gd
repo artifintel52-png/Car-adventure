@@ -89,6 +89,7 @@ func _try_skin(cr):
     if sz.x < 60.0 or sz.y < 40.0 or sz.x > 520.0 or sz.y > 320.0:
         return
     cr.set_meta("skinned", true)
+    cr.add_to_group("skin_btn")
     var st = _style(lab.text, sz)
     var path = "res://UI/uipack/PNG/" + st[0] + "/Double/button_" + st[1] + "_depth_gradient.png"
     if not ResourceLoader.exists(path):
