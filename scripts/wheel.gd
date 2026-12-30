@@ -35,7 +35,8 @@ func _process(delta):
     if touch_idx == -1:
         ang = move_toward(ang, 0.0, 5.0 * delta)
     wheel.rotation = ang
-    main.wheel_val = clamp(ang / 1.5, -1.0, 1.0)
+    if main.ctrl_mode == 3:
+        main.wheel_val = clamp(ang / 1.5, -1.0, 1.0)
 
 func _setup():
     var vp = get_viewport().get_visible_rect().size

@@ -9,9 +9,6 @@
 [ext_resource type="Script" path="res://scripts/missions.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/look.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/town.gd" id="9"]
-[ext_resource type="Script" path="res://scripts/atlas.gd" id="10"]
-[ext_resource type="Script" path="res://scripts/alur.gd" id="11"]
-[ext_resource type="Script" path="res://scripts/alur2.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/track.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/track2.gd" id="14"]
 [ext_resource type="Script" path="res://scripts/traffic.gd" id="15"]
@@ -31,6 +28,10 @@
 [ext_resource type="Script" path="res://scripts/wild.gd" id="wild_s"]
 [ext_resource type="Script" path="res://scripts/walk.gd" id="walk_s"]
 [ext_resource type="Script" path="res://scripts/sfx.gd" id="sfx_s"]
+
+[ext_resource type="Script" path="res://scripts/flow.gd" id="flow_s"]
+[ext_resource type="Script" path="res://scripts/showroom.gd" id="showroom_s"]
+[ext_resource type="Script" path="res://scripts/tilt.gd" id="tilt_s"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
@@ -70,15 +71,6 @@ script = ExtResource("8")
 [node name="Town" type="Node3D" parent="."]
 script = ExtResource("9")
 
-[node name="Atlas" type="Node3D" parent="."]
-script = ExtResource("10")
-
-[node name="Alur" type="Node3D" parent="."]
-script = ExtResource("11")
-
-[node name="Alur2" type="Node3D" parent="."]
-script = ExtResource("12")
-
 [node name="Track" type="Node3D" parent="."]
 script = ExtResource("13")
 
@@ -115,3 +107,12 @@ script = ExtResource("walk_s")
 
 [node name="Sfx" type="Node3D" parent="."]
 script = ExtResource("sfx_s")
+
+[node name="Flow" type="Node3D" parent="."]
+script = ExtResource("flow_s")
+
+[node name="Showroom" type="Node3D" parent="."]
+script = ExtResource("showroom_s")
+
+[node name="Tilt" type="Node3D" parent="."]
+script = ExtResource("tilt_s")

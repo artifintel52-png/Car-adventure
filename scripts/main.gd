@@ -6,7 +6,7 @@ const ACCEL = 14.0
 const BRAKE_FORCE = 28.0
 const FRICTION = 6.0
 const MAX_REVERSE = 8.0
-const TURN_RATE = 1.26
+const TURN_RATE = 0.63
 const GRIP_NORMAL = 9.0
 const GRIP_DRIFT = 1.4
 const DRIFT_MIN_SPEED = 12.0
@@ -391,7 +391,7 @@ func _process(delta):
             if abs(tilt) > 0.8:
                 steer = clamp(tilt / 4.0, -1.0, 1.0)
 
-    if ctrl_mode == 3:
+    if ctrl_mode == 3 or ctrl_mode == 1:
         steer = wheel_val
     steer_in = steer
     if lock_turn:

@@ -47,7 +47,7 @@ func _process(delta):
         inited = true
         return
     var ok = metro.active and race.state == 3 and not race.credits_open and not prog.garage_open
-    exit_box.visible = ok and not walking and abs(main.speed) < 2.5
+    exit_box.visible = ok and not walking and not bool(Engine.get_meta("walk", false)) and abs(main.speed) < 2.5
     enter_box.visible = walking
     stick_base.visible = walking
     stick_knob.visible = walking

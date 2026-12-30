@@ -7,8 +7,6 @@ var race
 var prog
 var world
 var fleet
-var miss
-var atlas
 var inited = false
 var clock = 0.0
 var layer
@@ -19,11 +17,13 @@ var tog_box
 var tog_label
 var tog_rect = Rect2(12.0, 6.0, 250.0, 52.0)
 var set_box
+var gar_box
 var ctl_box
 var ctl_label
-var set_rect = OFF
-var ctl_rect = OFF
-var main_items = []
+var rects = {"set": OFF, "gar": OFF, "ctl": OFF}
+var it_restart
+var it_menu
+var it_rain
 var sub_items = []
 
 func _process(delta):
@@ -36,9 +36,7 @@ func _process(delta):
         prog = main.get_node("Progress")
         world = main.get_node("World")
         fleet = main.get_node("Fleet")
-        miss = main.get_node("Missions")
-        atlas = main.get_node("Atlas")
-        if not prog.inited or not world.inited or not miss.inited or not atlas.inited:
+        if not prog.inited or not world.inited:
             return
         _setup()
         return
@@ -57,15 +55,15 @@ func _setup():
     tog_box = _mk("MENU", tog_rect, 28)
     tog_label = tog_box.get_child(0)
     set_box = _mk("SETTINGS", Rect2(12.0, 118.0, 250.0, 56.0), 26)
+    gar_box = _mk("GARAGE", Rect2(12.0, 118.0, 250.0, 56.0), 26)
     ctl_box = _mk("CONTROLS", Rect2(272.0, 118.0, 250.0, 56.0), 22)
     ctl_label = ctl_box.get_child(0)
     set_box.visible = false
+    gar_box.visible = false
     ctl_box.visible = false
-    main_items.append(_adopt(race, "rect_restart", false, "", "RESTART"))
-    main_items.append(_adopt(miss, "rect_btn", false, "", "MISSIONS"))
-    main_items.append(_adopt(atlas, "rect_btn", false, "", "MAP"))
-    main_items.append(_adopt(race, "rect_menu", false, "", "MAIN MENU"))
-    main_items.append(_adopt(world, "", true, "rain", ""))
+    it_restart = _adopt(race, "rect_restart", false, "", "RESTART")
+    it_menu = _adopt(race, "rect_menu", false, "", "MAIN MENU")
+    it_rain = _adopt(world, "", true, "rain", "")
     sub_items.append(_adopt(race, "rect_sound", false, "", ""))
     sub_items.append(_adopt(world, "", true, "time", ""))
     sub_items.append(_adopt(world, "", true, "fest", ""))
@@ -95,9 +93,8 @@ func _adopt(obj, vname, isdict, key, title):
     else:
         rect = obj.get(vname)
         box = _find_box(obj, rect)
-    var it = {"obj": obj, "var": vname, "dict": isdict, "key": key, "box": box, "orig": null, "cur": OFF, "lab": null}
+    var it = {"obj": obj, "var": vname, "dict": isdict, "key": key, "box": box, "cur": OFF, "lab": null}
     if box != null:
-        it["orig"] = box.get_parent()
         box.reparent(layer, false)
         for ch in box.get_children():
             if ch is Label:
@@ -127,19 +124,11 @@ func _set_rect(it, r):
     else:
         it["obj"].set(it["var"], r)
 
-func _parent_ok(it):
-    var p = it["orig"]
-    if p == null:
-        return true
-    if p is CanvasItem:
-        return p.is_visible_in_tree()
-    return true
-
 func _place(it, shown, y, x):
     var box = it["box"]
     if box == null:
         return y
-    if shown and _parent_ok(it):
+    if shown:
         var r = Rect2(x, y, 250.0, 56.0)
         if it["cur"] != r:
             _set_rect(it, r)
@@ -154,8 +143,18 @@ func _place(it, shown, y, x):
     box.visible = false
     return y
 
+func _own(box, key, shown, y, x):
+    if shown:
+        rects[key] = Rect2(x, y, 250.0, 56.0)
+        box.position = rects[key].position
+        box.visible = true
+        return y + 62.0
+    rects[key] = OFF
+    box.visible = false
+    return y
+
 func _layout():
-    var base = (race.state != -1 and not race.credits_open and not prog.garage_open and not fleet.cars_open and not atlas.map_open and not miss.board_open)
+    var base = (race.state != -1 and not race.credits_open and not prog.garage_open and not fleet.cars_open and not bool(Engine.get_meta("walk", false)))
     tog_box.visible = base
     if not base:
         is_open = false
@@ -164,26 +163,17 @@ func _layout():
         tog_label.text = "CLOSE"
     else:
         tog_label.text = "MENU"
+    var sh = base and is_open
     var y = 118.0
-    for it in main_items:
-        y = _place(it, base and is_open, y, 12.0)
-    if base and is_open:
-        set_rect = Rect2(12.0, y, 250.0, 56.0)
-        set_box.position = set_rect.position
-        set_box.visible = true
-    else:
-        set_rect = OFF
-        set_box.visible = false
+    y = _place(it_restart, sh, y, 12.0)
+    y = _own(gar_box, "gar", sh, y, 12.0)
+    y = _place(it_menu, sh, y, 12.0)
+    y = _place(it_rain, sh, y, 12.0)
+    y = _own(set_box, "set", sh, y, 12.0)
     var y2 = 118.0
     for it in sub_items:
-        y2 = _place(it, base and is_open and sub_open, y2, 272.0)
-    if base and is_open and sub_open:
-        ctl_rect = Rect2(272.0, y2, 250.0, 56.0)
-        ctl_box.position = ctl_rect.position
-        ctl_box.visible = true
-    else:
-        ctl_rect = OFF
-        ctl_box.visible = false
+        y2 = _place(it, sh and sub_open, y2, 272.0)
+    y2 = _own(ctl_box, "ctl", sh and sub_open, y2, 272.0)
 
 func _input(event):
     if not inited:
@@ -196,16 +186,25 @@ func _input(event):
                 sub_open = false
             get_viewport().set_input_as_handled()
             return
-        if set_box.visible and set_rect.has_point(p):
+        if set_box.visible and rects["set"].has_point(p):
             sub_open = not sub_open
             get_viewport().set_input_as_handled()
             return
-        if ctl_box.visible and ctl_rect.has_point(p):
+        if ctl_box.visible and rects["ctl"].has_point(p):
             _cycle_controls()
             get_viewport().set_input_as_handled()
             return
+        if gar_box.visible and rects["gar"].has_point(p):
+            get_viewport().set_input_as_handled()
+            if abs(main.speed) > 1.5:
+                prog._toast("STOP THE CAR FIRST", 2.0)
+            else:
+                is_open = false
+                sub_open = false
+                main.get_node("Showroom").open()
+            return
         if is_open:
-            for it in main_items:
+            for it in [it_restart, it_menu, it_rain]:
                 if it["box"] != null and it["box"].visible and it["cur"].has_point(p):
                     collapse_t = 0.15
 

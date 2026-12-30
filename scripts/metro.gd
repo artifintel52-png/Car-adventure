@@ -274,7 +274,7 @@ func _make_ui():
     box.color = Color(1, 1, 1, 0.25)
     btn_root.add_child(box)
     var l = Label.new()
-    l.text = "METRO CITY"
+    l.text = "SMART CITY"
     l.size = rect_btn.size
     l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1013,7 +1013,7 @@ func _process(delta):
 func _in_city():
     var pp = main.pivot.global_position
     if bool(Engine.get_meta("walk", false)):
-        pp = main.cam.global_position
+        pp = Engine.get_meta("walk_pos", main.cam.global_position)
     var px = pp.x - MX
     return px > xs[0] - 60.0 and px < xs[2 * N] + 60.0 and pp.z > zs[0] - 60.0 and pp.z < zs[2 * N] + 60.0
 

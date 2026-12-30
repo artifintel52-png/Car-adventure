@@ -283,7 +283,8 @@ func _refresh():
 func _open():
     cars_open = true
     race.credits_open = true
-    cars_root.visible = true
+    cars_root.visible = false
+    main.get_node("Showroom").open()
     msg.text = ""
     _refresh()
 

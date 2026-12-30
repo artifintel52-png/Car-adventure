@@ -259,7 +259,7 @@ func _inside_city(key):
 func _tstream():
     var ref = main.pivot.global_position
     if bool(Engine.get_meta("walk", false)):
-        ref = main.cam.global_position
+        ref = Engine.get_meta("walk_pos", main.cam.global_position)
     var ci = int(floor((ref.x - MX) / TS))
     var cj = int(floor(ref.z / TS))
     if ci == cur_i and cj == cur_j:
