@@ -38,7 +38,7 @@ func _process(delta):
     _cockpit_fix()
     var in_menu = (race.state == -1)
     if hud_layer != null:
-        hud_layer.visible = not in_menu
+        hud_layer.visible = (not in_menu and not bool(Engine.get_meta("walk", false)))
     if world_layer != null:
         world_layer.visible = not in_menu
     _update_arrows(delta)

@@ -132,6 +132,7 @@ func _fire():
         f.initial_velocity_max = 3.0
         f.gravity = Vector3(0, 2.0, 0)
         f.emitting = false
+        f.local_coords = true
         main.pivot.add_child(f)
         f.position = Vector3(0, 0.9, -1.3)
         main._fx_apply(f, "fire_01.png", 1.1, Color(1.0, 0.7, 0.3, 1.0), true, 0.4)

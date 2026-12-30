@@ -516,7 +516,7 @@ func _tick(delta):
         _update_vehicles(delta, pz)
     _update_world(delta, pz)
     _hud()
-    var fov_t = 68.0 + 24.0 * clamp(abs(main.speed) / 55.0, 0.0, 1.0)
+    var fov_t = 78.0 + 24.0 * clamp(abs(main.speed) / 55.0, 0.0, 1.0)
     main.cam.fov = lerp(main.cam.fov, fov_t, clamp(4.0 * delta, 0.0, 1.0))
 
 func _lateral(delta):

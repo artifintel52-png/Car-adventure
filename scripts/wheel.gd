@@ -27,7 +27,7 @@ func _process(delta):
         inited = true
         _setup()
         return
-    var vis = (main.ctrl_mode == 3 and race.state != -1 and not race.credits_open and not prog.garage_open)
+    var vis = (main.ctrl_mode == 3 and not bool(Engine.get_meta("walk", false)) and race.state != -1 and not race.credits_open and not prog.garage_open)
     layer.visible = vis
     if not vis:
         touch_idx = -1

@@ -28,6 +28,10 @@
 [ext_resource type="Script" path="res://scripts/metro.gd" id="metro_s"]
 [ext_resource type="Script" path="res://scripts/menubar.gd" id="menubar_s"]
 
+[ext_resource type="Script" path="res://scripts/wild.gd" id="wild_s"]
+[ext_resource type="Script" path="res://scripts/walk.gd" id="walk_s"]
+[ext_resource type="Script" path="res://scripts/sfx.gd" id="sfx_s"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
 
@@ -102,3 +106,12 @@ script = ExtResource("metro_s")
 
 [node name="Menubar" type="Node3D" parent="."]
 script = ExtResource("menubar_s")
+
+[node name="Wild" type="Node3D" parent="."]
+script = ExtResource("wild_s")
+
+[node name="Walk" type="Node3D" parent="."]
+script = ExtResource("walk_s")
+
+[node name="Sfx" type="Node3D" parent="."]
+script = ExtResource("sfx_s")

@@ -1,7 +1,7 @@
 extends Node3D
 
 const MX = 14000.0
-const N = 24
+const N = 14
 const RAD = 2
 const SIDE = 3.0
 const CURB = 0.16
@@ -34,8 +34,9 @@ var cur_a = -999
 var cur_b = -999
 var night_t = 0.0
 var scan_t = 0.0
+var built = false
 
-func _process(delta):
+func _old_process(delta):
     if not inited:
         t0 += delta
         if t0 < 7.0:
@@ -60,7 +61,7 @@ func _process(delta):
     if active:
         _tick(delta)
 
-func _setup():
+func _setup_city():
     inited = true
     rng.seed = 4242
     _make_grid()
@@ -78,7 +79,6 @@ func _setup():
     ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     ground.visible = false
     add_child(ground)
-    _make_ui()
 
 func _hash(a, b, s):
     var h = (int(a) * 73856093) ^ (int(b) * 19349663) ^ (int(s) * 83492791)
@@ -554,6 +554,8 @@ func _near_idx(arr, v):
 
 func _stream():
     var pp = main.pivot.global_position
+    if bool(Engine.get_meta("walk", false)):
+        pp = Engine.get_meta("walk_pos", pp)
     var ia = _find(xs, pp.x - MX)
     var ib = _find(zs, pp.z)
     if ia == cur_a and ib == cur_b:
@@ -837,7 +839,10 @@ func _tick(delta):
         night_t = 1.0
         _night()
     _signals()
-    _move_vehicles(delta)
+    if _in_city():
+        _move_vehicles(delta)
+    else:
+        _hide_vehicles()
 
 func _range(node, dist_end):
     if node is GeometryInstance3D:
@@ -974,3 +979,46 @@ func _move_vehicles(delta):
                 n.rotation.y = PI
             else:
                 n.rotation.y = 0.0
+
+func _process(delta):
+    if not inited:
+        t0 += delta
+        if t0 < 4.5:
+            return
+        main = get_parent()
+        race = main.get_node("Race")
+        prog = main.get_node("Progress")
+        world = main.get_node("World")
+        fleet = main.get_node("Fleet")
+        if not prog.inited:
+            return
+        inited = true
+        _make_ui()
+        return
+    btn_root.visible = (race.state == -1 and not race.credits_open and not prog.garage_open and not fleet.cars_open)
+    var on = bool(Engine.get_meta("metro", false)) and race.state == 3
+    if on != active:
+        if on and not built:
+            built = true
+            prog._toast("BUILDING METRO CITY...", 2.5)
+            _setup_city()
+        active = on
+        if on:
+            _on_enter()
+        else:
+            _leave()
+    if active:
+        _tick(delta)
+
+func _in_city():
+    var pp = main.pivot.global_position
+    if bool(Engine.get_meta("walk", false)):
+        pp = main.cam.global_position
+    var px = pp.x - MX
+    return px > xs[0] - 60.0 and px < xs[2 * N] + 60.0 and pp.z > zs[0] - 60.0 and pp.z < zs[2 * N] + 60.0
+
+func _hide_vehicles():
+    for v in vehs:
+        if v["ok"]:
+            v["ok"] = false
+            v["node"].position = Vector3(99999.0, 0.0, 0.0)

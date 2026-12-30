@@ -384,7 +384,10 @@ func _process(delta):
         if right:
             steer += 1.0
         if ctrl_mode == 1:
-            var tilt = Input.get_accelerometer().y * TILT_SIGN
+            var acc = Input.get_accelerometer()
+            var tilt = acc.y * TILT_SIGN
+            if abs(acc.y) >= abs(acc.x):
+                tilt = -acc.x
             if abs(tilt) > 0.8:
                 steer = clamp(tilt / 4.0, -1.0, 1.0)
 
@@ -493,9 +496,9 @@ func _process(delta):
             _add_skid()
 
     car.visible = (cam_mode == 0)
-    var fov_target = 85.0
+    var fov_target = 92.0
     if nitro_on:
-        fov_target = 98.0
+        fov_target = 106.0
     cam.fov = lerp(cam.fov, fov_target, clamp(5.0 * delta, 0.0, 1.0))
     if cam_mode == 0:
         var target_pos = pivot.global_position + pivot.global_transform.basis * _cam_off_now(delta)
@@ -548,6 +551,10 @@ func _apply_vfx():
     for f in flames:
         _fx_apply(f, "flame_03.png", 1.8, Color(1.8, 1.2, 0.6, 1.0), true, 0.6)
         f.amount = 32
+        f.local_coords = true
+        f.initial_velocity_min = 2.5
+        f.initial_velocity_max = 4.0
+        f.lifetime = 0.22
     for d in dmg_smoke:
         _fx_apply(d, "smoke_08.png", 2.0, Color(0.25, 0.25, 0.25, 0.85), false, 1.6)
 
