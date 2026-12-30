@@ -34,6 +34,9 @@ func _process(delta):
     t += delta
     if done:
         return
+    if t > 40.0:
+        _fail()
+        return
     if not inited:
         if t < 5.5:
             return
@@ -41,7 +44,7 @@ func _process(delta):
         race = main.get_node("Race")
         prog = main.get_node("Progress")
         metro = main.get_node("Metro")
-        if not (race.inited and prog.inited and metro.inited):
+        if not (race.inited and prog.inited and metro != null and metro.get("inited") == true):
             if t > 14.0:
                 _fail()
             return

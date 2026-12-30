@@ -48,7 +48,7 @@ func _old_process(delta):
         fleet = main.get_node("Fleet")
         if not prog.inited or not world.inited:
             return
-        _setup()
+        _setup_city()
         return
     btn_root.visible = (race.state == -1 and not race.credits_open and not prog.garage_open and not fleet.cars_open)
     var on = bool(Engine.get_meta("metro", false)) and race.state == 3
