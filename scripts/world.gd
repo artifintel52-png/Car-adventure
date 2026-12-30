@@ -1,6 +1,6 @@
 extends Node3D
 
-const CYCLE = 240.0
+const CYCLE = 900.0
 const ANIMAL_TURN = 0.0
 const COW = "res://Art/Animals/cow_asheraf/scene.gltf"
 const DOG = "res://Art/Animals/dog_victory_mirosya/scene.gltf"

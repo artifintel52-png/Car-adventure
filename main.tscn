@@ -25,6 +25,9 @@
 
 [ext_resource type="Script" path="res://scripts/polish.gd" id="polish_s"]
 
+[ext_resource type="Script" path="res://scripts/metro.gd" id="metro_s"]
+[ext_resource type="Script" path="res://scripts/menubar.gd" id="menubar_s"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
 
@@ -93,3 +96,9 @@ script = ExtResource("skin_s")
 
 [node name="Polish" type="Node3D" parent="."]
 script = ExtResource("polish_s")
+
+[node name="Metro" type="Node3D" parent="."]
+script = ExtResource("metro_s")
+
+[node name="Menubar" type="Node3D" parent="."]
+script = ExtResource("menubar_s")

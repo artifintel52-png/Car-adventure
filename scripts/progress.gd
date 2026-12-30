@@ -123,7 +123,7 @@ func _save():
 
 func add_coins(n):
     if main != null:
-        main._stars()
+        pass
     coins += n
     dirty = true
 

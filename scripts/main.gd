@@ -546,7 +546,8 @@ func _apply_vfx():
     for p in smoke:
         _fx_apply(p, "smoke_05.png", 1.6, Color(0.9, 0.9, 0.9, 0.7), false, 1.6)
     for f in flames:
-        _fx_apply(f, "flame_03.png", 1.6, Color(1.0, 0.75, 0.35, 1.0), true, 0.5)
+        _fx_apply(f, "flame_03.png", 1.8, Color(1.8, 1.2, 0.6, 1.0), true, 0.6)
+        f.amount = 32
     for d in dmg_smoke:
         _fx_apply(d, "smoke_08.png", 2.0, Color(0.25, 0.25, 0.25, 0.85), false, 1.6)
 
