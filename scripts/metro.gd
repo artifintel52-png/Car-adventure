@@ -792,6 +792,7 @@ func _building(sts, r, rects, pal, cx, cz, w, d, floors, front, shops, kind):
         _box(sts, "vc", tx, tz, tx + 1.6, tz + 1.6, top, top + 1.5, Color(0.1, 0.1, 0.12), 4.0)
     if r.randf() < 0.3:
         _box(sts, "vc", x0 + 0.5, z0 + 0.5, x0 + 3.2, z0 + 3.2, top, top + 2.4, rc.lightened(0.15), 4.0)
+    _details(sts, r, x0, z0, x1, z1, w, d, floors, front, shops, kind, top, rc, fkey, uo)
     _obs(rects, x0, z0, w, d)
 
 func _market(sts, r, rects, x0, z0, x1, z1):
@@ -1076,3 +1077,59 @@ func _facade_maps(glass_t):
     hm.generate_mipmaps()
     rg.generate_mipmaps()
     return [ImageTexture.create_from_image(hm), ImageTexture.create_from_image(rg)]
+
+func _fbox(sts, front, x0, z0, x1, z1, a, b, d0, d1, y0, y1, col):
+    if front == 0:
+        _box(sts, "vc", x0 + a, z0 - d1, x0 + b, z0 - d0, y0, y1, col, 4.0)
+    elif front == 1:
+        _box(sts, "vc", x0 + a, z1 + d0, x0 + b, z1 + d1, y0, y1, col, 4.0)
+    elif front == 2:
+        _box(sts, "vc", x0 - d1, z0 + a, x0 - d0, z0 + b, y0, y1, col, 4.0)
+    else:
+        _box(sts, "vc", x1 + d0, z0 + a, x1 + d1, z0 + b, y0, y1, col, 4.0)
+
+func _details(sts, r, x0, z0, x1, z1, w, d, floors, front, shops, kind, top, rc, fkey, uo):
+    var edge = rc.lightened(0.25)
+    _box(sts, "vc", x0 - 0.1, z0 - 0.1, x1 + 0.1, z0 + 0.2, top, top + 0.9, edge, 4.0)
+    _box(sts, "vc", x0 - 0.1, z1 - 0.2, x1 + 0.1, z1 + 0.1, top, top + 0.9, edge, 4.0)
+    _box(sts, "vc", x0 - 0.1, z0 + 0.2, x0 + 0.2, z1 - 0.2, top, top + 0.9, edge, 4.0)
+    _box(sts, "vc", x1 - 0.2, z0 + 0.2, x1 + 0.1, z1 - 0.2, top, top + 0.9, edge, 4.0)
+    var fl = w
+    if front >= 2:
+        fl = d
+    if shops:
+        var col = Color.from_hsv(r.randf(), 0.7, 0.85)
+        _fbox(sts, front, x0, z0, x1, z1, 0.2, fl - 0.2, 0.0, 1.3, CURB + 2.6, CURB + 2.75, col)
+        var col2 = Color.from_hsv(r.randf(), 0.6, 0.9)
+        _fbox(sts, front, x0, z0, x1, z1, 0.4, fl - 0.4, 0.0, 0.25, CURB + 2.85, CURB + 3.55, col2)
+    elif floors <= 3 and kind == "outer" and fl > 8.0:
+        var wc = Color(0.85, 0.8, 0.7).lerp(Color(0.7, 0.55, 0.45), r.randf())
+        var mid = fl * 0.5
+        _fbox(sts, front, x0, z0, x1, z1, 0.0, mid - 1.3, 1.4, 1.65, CURB, CURB + 1.5, wc)
+        _fbox(sts, front, x0, z0, x1, z1, mid + 1.3, fl, 1.4, 1.65, CURB, CURB + 1.5, wc)
+    if floors >= 3 and (kind == "mid" or kind == "outer"):
+        var n = int(min(3.0, floor(fl / 5.5)))
+        for fi in range(1, floors, 2):
+            var yb = CURB + float(fi) * FH
+            for k in range(n):
+                var cc = fl * (float(k) + 0.5) / float(n)
+                _fbox(sts, front, x0, z0, x1, z1, cc - 1.3, cc + 1.3, 0.0, 1.1, yb, yb + 0.15, Color(0.75, 0.75, 0.72))
+                _fbox(sts, front, x0, z0, x1, z1, cc - 1.3, cc + 1.3, 1.0, 1.1, yb + 0.15, yb + 1.05, Color(0.25, 0.27, 0.3))
+    for k in range(r.randi_range(0, 4)):
+        var ac = r.randf_range(1.0, fl - 1.0)
+        var fy = CURB + float(r.randi_range(1, max(1, floors - 1))) * FH + 1.0
+        _fbox(sts, front, x0, z0, x1, z1, ac - 0.4, ac + 0.4, 0.0, 0.45, fy, fy + 0.5, Color(0.82, 0.83, 0.85))
+    if floors >= 9:
+        var ins = min(w, d) * 0.14
+        var t2 = 2
+        var top2 = top + float(t2) * FH
+        for f in range(4):
+            var ln = w - 2.0 * ins
+            if f >= 2:
+                ln = d - 2.0 * ins
+            var tu = float(max(1, int(round(ln / 12.0))))
+            _wall(_st(sts, fkey), f, x0 + ins, z0 + ins, x1 - ins, z1 - ins, top, top2, tu, float(t2) * 0.5, uo, Color.WHITE)
+        _flat(_st(sts, "vc"), x0 + ins, z0 + ins, x1 - ins, z1 - ins, top2, 4.0, rc)
+        var cx = (x0 + x1) * 0.5
+        var cz = (z0 + z1) * 0.5
+        _box(sts, "vc", cx - 0.05, cz - 0.05, cx + 0.05, cz + 0.05, top2, top2 + 5.0, Color(0.2, 0.2, 0.22), 4.0)

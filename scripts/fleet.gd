@@ -30,6 +30,8 @@ var t0 = 0.0
 var turn = {}
 var rng = RandomNumberGenerator.new()
 var ymin_cache = {}
+var skip_flat = false
+var lower = {"sedan": 0.0}
 var owned = [true, false, false, false, false, false]
 var sel = 0
 var orig = []
@@ -129,6 +131,7 @@ func _model(nm):
         return null
     var inst = scn.instantiate()
     var acc = []
+    skip_flat = (nm == "sedan")
     _lb(inst, Transform3D.IDENTITY, acc)
     if acc.size() == 0:
         inst.queue_free()
@@ -150,8 +153,8 @@ func _model(nm):
     sc.scale = Vector3.ONE * s
     var ybase = box.position.y
     if nm in ["sedan"]:
-        ybase = _true_min(nm, inst, ybase)
-    sc.position = Vector3(-c.x * s, -ybase * s, -c.z * s)
+        ybase = _ground_y(inst, box, ybase)
+    sc.position = Vector3(-c.x * s, -ybase * s - float(lower.get(nm, 0.0)), -c.z * s)
     var yaw = PI
     if box.size.x > box.size.z:
         yaw = PI * 0.5
@@ -167,7 +170,11 @@ func _lb(node, xf, acc):
     if node is Node3D:
         t = xf * node.transform
     if node is MeshInstance3D and node.mesh != null:
-        acc.append(t * node.get_aabb())
+        var bb0 = node.get_aabb()
+        if skip_flat and bb0.size.y < 0.03 * max(bb0.size.x, bb0.size.z):
+            node.visible = false
+        else:
+            acc.append(t * bb0)
     for ch in node.get_children():
         _lb(ch, t, acc)
 
@@ -367,3 +374,28 @@ func _collect_y(node, xf, ys):
                     ys.append((t * v).y)
     for ch in node.get_children():
         _collect_y(ch, t, ys)
+
+func _ground_y(inst, box, fallback):
+    var out = []
+    _wheel_bottoms(inst, Transform3D.IDENTITY, box, out)
+    if out.size() >= 2:
+        var m = out[0]
+        for v in out:
+            m = min(m, v)
+        return m
+    return _true_min("sedan", inst, fallback)
+
+func _wheel_bottoms(node, xf, box, out):
+    var t = xf
+    if node is Node3D:
+        t = xf * node.transform
+    if node is MeshInstance3D and node.mesh != null and node.visible:
+        var bb = t * node.get_aabb()
+        var big = max(box.size.x, box.size.z)
+        var sy = bb.size.y
+        var hmax = max(bb.size.x, bb.size.z)
+        var hmin = min(bb.size.x, bb.size.z)
+        if sy > big * 0.06 and sy < big * 0.22 and hmax > sy * 0.75 and hmax < sy * 1.3 and hmin < sy * 0.7 and bb.position.y < box.position.y + box.size.y * 0.35:
+            out.append(bb.position.y)
+    for ch in node.get_children():
+        _wheel_bottoms(ch, t, box, out)
