@@ -29,6 +29,7 @@ var inited = false
 var t0 = 0.0
 var turn = {}
 var rng = RandomNumberGenerator.new()
+var ymin_cache = {}
 var owned = [true, false, false, false, false, false]
 var sel = 0
 var orig = []
@@ -147,7 +148,10 @@ func _model(nm):
     wrap.add_child(sc)
     sc.add_child(inst)
     sc.scale = Vector3.ONE * s
-    sc.position = Vector3(-c.x * s, -box.position.y * s, -c.z * s)
+    var ybase = box.position.y
+    if nm in ["sedan"]:
+        ybase = _true_min(nm, inst, ybase)
+    sc.position = Vector3(-c.x * s, -ybase * s, -c.z * s)
     var yaw = PI
     if box.size.x > box.size.z:
         yaw = PI * 0.5
@@ -337,3 +341,29 @@ func _fit_len():
         var info = REG[CARS[sel]]
         ln = info["len"]
     main._fit_fx(ln)
+
+func _true_min(nm, inst, fallback):
+    if ymin_cache.has(nm):
+        return ymin_cache[nm]
+    var ys = PackedFloat32Array()
+    _collect_y(inst, Transform3D.IDENTITY, ys)
+    var res = fallback
+    if ys.size() > 100:
+        ys.sort()
+        res = ys[int(float(ys.size()) * 0.004)]
+    ymin_cache[nm] = res
+    return res
+
+func _collect_y(node, xf, ys):
+    var t = xf
+    if node is Node3D:
+        t = xf * node.transform
+    if node is MeshInstance3D and node.mesh != null:
+        for si in range(node.mesh.get_surface_count()):
+            var arr = node.mesh.surface_get_arrays(si)
+            var vs = arr[Mesh.ARRAY_VERTEX]
+            if vs != null:
+                for v in vs:
+                    ys.append((t * v).y)
+    for ch in node.get_children():
+        _collect_y(ch, t, ys)

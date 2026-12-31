@@ -158,6 +158,10 @@ func _make_mats():
     var gm = _mat(_tex("grass"), Color(0.75, 0.85, 0.7), 1.0)
     gm.uv1_scale = Vector3(900.0, 900.0, 1.0)
     mats["ground"] = gm
+    _pbr(mats["road"], "road")
+    _pbr(mats["walk"], "concrete")
+    _pbr(mats["grass"], "grass")
+    _pbr(gm, "grass")
     var lh = _mat(null, Color(1.0, 0.95, 0.8), 0.5)
     lh.emission_enabled = true
     lh.emission = Color(1.0, 0.9, 0.6)
@@ -176,6 +180,11 @@ func _make_mats():
         var m = _mat(arr[0], Color(1, 1, 1), 0.85)
         m.emission_enabled = true
         m.emission_texture = arr[1]
+        var pm = _facade_maps(k >= 8)
+        m.normal_enabled = true
+        m.normal_texture = pm[0]
+        m.roughness_texture = pm[1]
+        m.roughness = 1.0
         m.emission_energy_multiplier = 0.0
         mats["f" + str(k)] = m
         win_mats.append(m)
@@ -667,6 +676,8 @@ func _build(a, b):
     var mesh = ArrayMesh.new()
     for k in sts.keys():
         var st = sts[k]
+        if k == "road" or k == "walk" or k == "grass" or k.begins_with("f"):
+            st.generate_tangents()
         st.set_material(mats[k])
         st.commit(mesh)
     var mi = MeshInstance3D.new()
@@ -815,6 +826,8 @@ func _night():
     for m in win_mats:
         m.emission_energy_multiplier = nt * 1.6
     mats["lamphead"].emission_energy_multiplier = nt * 3.0
+    mats["road"].roughness = lerp(1.0, 0.45, world.rain_amt)
+    mats["walk"].roughness = lerp(1.0, 0.6, world.rain_amt)
 
 func _signals():
     var st = world.sig_state
@@ -1022,3 +1035,44 @@ func _hide_vehicles():
         if v["ok"]:
             v["ok"] = false
             v["node"].position = Vector3(99999.0, 0.0, 0.0)
+
+func _pbr(m, key):
+    var n = _find_file("res://Art/Textures", [key, "normalgl"], [".jpg", ".png"])
+    if n != null:
+        m.normal_enabled = true
+        m.normal_texture = load(n)
+        m.normal_scale = 1.2
+    var r = _find_file("res://Art/Textures", [key, "roughness"], [".jpg", ".png"])
+    if r != null:
+        m.roughness_texture = load(r)
+        m.roughness = 1.0
+    var o = _find_file("res://Art/Textures", [key, "ambientocclusion"], [".jpg", ".png"])
+    if o != null:
+        m.ao_enabled = true
+        m.ao_texture = load(o)
+        m.ao_light_affect = 0.6
+
+func _facade_maps(glass_t):
+    var hm = Image.create_empty(256, 128, false, Image.FORMAT_RGBA8)
+    var rg = Image.create_empty(256, 128, false, Image.FORMAT_RGBA8)
+    hm.fill(Color(0.5, 0.5, 0.5, 1.0))
+    rg.fill(Color(0.85, 0.85, 0.85, 1.0))
+    for fy in range(2):
+        for bx in range(4):
+            var ox = bx * 64
+            var oy = fy * 64
+            if glass_t:
+                hm.fill_rect(Rect2i(ox + 2, oy + 3, 60, 58), Color(0.3, 0.3, 0.3, 1.0))
+                rg.fill_rect(Rect2i(ox + 2, oy + 3, 60, 58), Color(0.1, 0.1, 0.1, 1.0))
+            else:
+                var wx = ox + 14
+                var wy = oy + 12
+                hm.fill_rect(Rect2i(wx - 3, wy - 3, 42, 40), Color(0.72, 0.72, 0.72, 1.0))
+                hm.fill_rect(Rect2i(wx, wy, 36, 34), Color(0.2, 0.2, 0.2, 1.0))
+                hm.fill_rect(Rect2i(wx - 5, wy + 36, 46, 4), Color(0.85, 0.85, 0.85, 1.0))
+                rg.fill_rect(Rect2i(wx, wy, 36, 34), Color(0.1, 0.1, 0.1, 1.0))
+        hm.fill_rect(Rect2i(0, fy * 64 + 60, 256, 4), Color(0.65, 0.65, 0.65, 1.0))
+    hm.bump_map_to_normal_map(4.0)
+    hm.generate_mipmaps()
+    rg.generate_mipmaps()
+    return [ImageTexture.create_from_image(hm), ImageTexture.create_from_image(rg)]

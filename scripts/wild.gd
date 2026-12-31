@@ -33,6 +33,7 @@ var near_rects = []
 var scan_t = 0.0
 var splash = null
 var cur_y = 0.0
+var cam_ground = 0.0
 var pitch = 0.0
 var roll = 0.0
 var surf = 0
@@ -113,6 +114,8 @@ func _make_mats():
     mats["t_mud"] = _tmat(metro._tex("ground"), Color(1, 1, 1), 0.95)
     mats["t_rock"] = _tmat(null, Color(1, 1, 1), 0.95)
     mats["t_snow"] = _tmat(null, Color(1, 1, 1), 0.8)
+    metro._pbr(mats["t_grass"], "grass")
+    metro._pbr(mats["t_mud"], "ground")
     var wm = StandardMaterial3D.new()
     wm.albedo_color = Color(0.15, 0.4, 0.6, 0.62)
     wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -136,6 +139,8 @@ func _commit(sts):
     var mesh = ArrayMesh.new()
     for k in sts.keys():
         var st = sts[k]
+        if k == "t_grass" or k == "t_mud" or k == "road":
+            st.generate_tangents()
         st.set_material(_mat_of(k))
         st.commit(mesh)
     return mesh
@@ -556,6 +561,12 @@ func _car_tick(delta):
     if abs(cur_y - gy) > 2.0:
         cur_y = gy
     pv.global_position.y = cur_y
+    cam_ground = lerp(cam_ground, cur_y, clamp(2.2 * delta, 0.0, 1.0))
+    if abs(cam_ground - cur_y) > 12.0:
+        cam_ground = cur_y
+    if main.cam_mode == 0:
+        main.cam.global_position.y = cam_ground + main.cam_off.y
+        main.cam.look_at(Vector3(pp.x, cam_ground, pp.z) + main._look_off_now(), Vector3.UP)
     var sf = (hf - hb) / 4.4
     if main.speed > 0.0:
         if sf > 0.1:
@@ -697,6 +708,7 @@ func _on_enter():
     cur_i = -9999
     cur_j = -9999
     cur_y = main.pivot.global_position.y
+    cam_ground = cur_y
     _wet()
     _tstream()
 

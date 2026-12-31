@@ -33,6 +33,9 @@
 [ext_resource type="Script" path="res://scripts/showroom.gd" id="showroom_s"]
 [ext_resource type="Script" path="res://scripts/tilt.gd" id="tilt_s"]
 
+[ext_resource type="Script" path="res://scripts/orbit.gd" id="orbit_s"]
+[ext_resource type="Script" path="res://scripts/fuelpay.gd" id="fuel_s"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
 
@@ -116,3 +119,9 @@ script = ExtResource("showroom_s")
 
 [node name="Tilt" type="Node3D" parent="."]
 script = ExtResource("tilt_s")
+
+[node name="Fuel" type="Node3D" parent="."]
+script = ExtResource("fuel_s")
+
+[node name="Orbit" type="Node3D" parent="."]
+script = ExtResource("orbit_s")
