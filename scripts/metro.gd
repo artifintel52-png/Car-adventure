@@ -159,6 +159,9 @@ func _make_mats():
     gm.uv1_scale = Vector3(900.0, 900.0, 1.0)
     mats["ground"] = gm
     _pbr(mats["road"], "road")
+    mats["road"].metallic_specular = 1.0
+    mats["road"].clearcoat_enabled = true
+    mats["road"].clearcoat_roughness = 0.35
     _pbr(mats["walk"], "concrete")
     _pbr(mats["grass"], "grass")
     _pbr(gm, "grass")
@@ -828,8 +831,9 @@ func _night():
     for m in win_mats:
         m.emission_energy_multiplier = nt * 1.6
     mats["lamphead"].emission_energy_multiplier = nt * 3.0
-    mats["road"].roughness = lerp(1.0, 0.65, world.rain_amt)
-    mats["walk"].roughness = lerp(1.0, 0.75, world.rain_amt)
+    mats["road"].roughness = lerp(0.75, 0.35, world.rain_amt)
+    mats["road"].clearcoat = 0.15 + 0.6 * world.rain_amt
+    mats["walk"].roughness = lerp(0.85, 0.5, world.rain_amt)
 
 func _signals():
     var st = world.sig_state

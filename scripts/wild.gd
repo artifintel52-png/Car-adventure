@@ -96,6 +96,7 @@ func _setup():
     falls = [{"c": Vector2(x0 + 1100.0, -300.0), "d": Vector2(1.0, 0.0), "drop": 24.0}, {"c": Vector2(x0 + 800.0, -900.0), "d": Vector2(0.0, 1.0), "drop": 20.0}, {"c": Vector2(x0 + 1500.0, 300.0), "d": Vector2(-1.0, 0.0), "drop": 28.0}]
     _make_mats()
     _make_trees()
+    _make_trees2()
     _make_falls()
     _make_backdrop()
 
@@ -139,7 +140,7 @@ func _commit(sts):
     var mesh = ArrayMesh.new()
     for k in sts.keys():
         var st = sts[k]
-        if k == "t_grass" or k == "t_mud" or k == "road":
+        if k == "t_grass" or k == "t_mud" or k == "road" or k == "water":
             st.generate_tangents()
         st.set_material(_mat_of(k))
         st.commit(mesh)
@@ -398,10 +399,10 @@ func _scatter(sts, ox, oz, r, rects, ck):
             var rc = Rect2(MX + rx - s * 0.8, rz - s * 0.8, s * 1.6, s * 1.6)
             rects.append(rc)
             main.city_node.obstacles.append(rc)
-    var lists = [[], [], []]
-    var cols = [[], [], []]
+    var lists = [[], [], [], [], [], [], []]
+    var cols = [[], [], [], [], [], [], []]
     var plist = []
-    for k in range(380):
+    for k in range(420):
         var x = ox + r.randf() * TS
         var z = oz + r.randf() * TS
         if _tfac(x, z) < 0.25:
@@ -422,20 +423,15 @@ func _scatter(sts, ox, oz, r, rects, ck):
             continue
         if abs(_h(x + 3.0, z) - h) / 3.0 > 0.8:
             continue
-        var kind = 1
-        var q = r.randf()
-        if h > 70.0 or q < 0.35:
-            kind = 0
-        elif q > 0.82:
-            kind = 2
+        var kind = _pick_kind(r, h)
         var sc = r.randf_range(0.8, 1.5)
         lists[kind].append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3(sc, sc * r.randf_range(0.9, 1.2), sc)), Vector3(x, h, z)))
         cols[kind].append(Color(0.85 + r.randf() * 0.3, 0.85 + r.randf() * 0.3, 0.85 + r.randf() * 0.3))
-        if kind != 2:
+        if kind < 2 or kind == 3 or kind == 4:
             plist.append(Vector3(x, h, z))
     tpos[ck] = plist
     var nodes = []
-    for kind in range(3):
+    for kind in range(7):
         if lists[kind].size() == 0:
             continue
         var mm = MultiMesh.new()
@@ -484,6 +480,8 @@ func _tbuild(ck):
                 var j = r.randf()
                 var key = "t_grass"
                 var col = Color(0.78 + 0.22 * j, 0.9 + 0.1 * j, 0.7 + 0.25 * j)
+                if fnoise.get_noise_2d(x0, z0) > 0.15:
+                    col = col * Color(0.72, 0.78, 0.62)
                 if sl < 0.6 and _mud(x0 + CELL * 0.5, z0 + CELL * 0.5) > 0.5:
                     key = "t_mud"
                     col = Color(0.52 + 0.12 * j, 0.38 + 0.08 * j, 0.26 + 0.06 * j)
@@ -505,6 +503,7 @@ func _tbuild(ck):
         metro._flat(metro._st(sts, "water"), ox, oz, ox + TS, oz + TS, WATER_Y, 8.0, Color.WHITE)
     _road_geo(sts, ox, oz)
     _pits_geo(sts, ox, oz)
+    _stream_geo(sts, ox, oz)
     var nodes = _scatter(sts, ox, oz, r, rects, ck)
     if sts.size() > 0:
         var mi = MeshInstance3D.new()
@@ -652,7 +651,7 @@ func _make_falls():
             var a0 = float(k) * TAU / 12.0
             var a1 = float(k + 1) * TAU / 12.0
             metro._tri(pst, pc, pc + Vector3(cos(a0) * 10.0, 0.0, sin(a0) * 10.0), pc + Vector3(cos(a1) * 10.0, 0.0, sin(a1) * 10.0), Color.WHITE)
-        pst.set_material(mats["water"])
+        pst.set_material(mats["water"].duplicate())
         var pmi = MeshInstance3D.new()
         pmi.mesh = pst.commit()
         pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -726,3 +725,83 @@ func _on_leave():
     roll = 0.0
     if splash != null:
         splash.emitting = false
+
+func _make_trees2():
+    var sts = {}
+    var st = metro._st(sts, "vc")
+    metro._box(sts, "vc", -0.18, -0.18, 0.18, 0.18, 0.0, 7.0, Color(0.45, 0.36, 0.25), 4.0)
+    for k in range(7):
+        var an = float(k) * TAU / 7.0
+        var dx = cos(an)
+        var dz = sin(an)
+        var tip = Vector3(dx * 3.2, 6.2, dz * 3.2)
+        var side = Vector3(-dz, 0.0, dx) * 0.45
+        metro._tri(st, Vector3(0.0, 7.0, 0.0), tip + side, tip - side, Color(0.16, 0.5, 0.2))
+    tmesh.append(_commit(sts))
+    var sts2 = {}
+    var st2 = metro._st(sts2, "vc")
+    metro._box(sts2, "vc", -0.15, -0.15, 0.15, 0.15, 0.0, 1.5, Color(0.3, 0.22, 0.14), 4.0)
+    metro._crown(st2, 0.0, 4.2, 0.0, 0.95, 3.4, Color(0.07, 0.27, 0.12))
+    tmesh.append(_commit(sts2))
+    var sts3 = {}
+    var st3 = metro._st(sts3, "vc")
+    metro._crown(st3, 0.0, 0.25, 0.0, 0.5, 0.2, Color(0.2, 0.45, 0.16))
+    var fcols = [Color(0.95, 0.3, 0.5), Color(1.0, 0.85, 0.2), Color(0.95, 0.95, 0.95), Color(0.9, 0.2, 0.15), Color(0.6, 0.4, 0.9)]
+    var rr = RandomNumberGenerator.new()
+    rr.seed = 11
+    for k in range(7):
+        metro._crown(st3, rr.randf_range(-0.5, 0.5), 0.42, rr.randf_range(-0.5, 0.5), 0.13, 0.12, fcols[k % 5])
+    tmesh.append(_commit(sts3))
+    var sts4 = {}
+    var st4 = metro._st(sts4, "vc")
+    for k in range(6):
+        var an2 = float(k) * TAU / 6.0
+        var bx = cos(an2) * 0.18
+        var bz = sin(an2) * 0.18
+        var hh = 0.5 + 0.08 * float(k % 3)
+        metro._tri(st4, Vector3(bx - 0.06, 0.0, bz), Vector3(bx + 0.06, 0.0, bz), Vector3(bx * 1.6, hh, bz * 1.6), Color(0.3 + 0.05 * float(k % 2), 0.55, 0.18))
+    tmesh.append(_commit(sts4))
+
+func _pick_kind(r, h):
+    var q = r.randf()
+    if h > 100.0:
+        if q < 0.75:
+            return 0
+        return 4
+    if h > 70.0:
+        if q < 0.55:
+            return 0
+        if q < 0.8:
+            return 4
+        return 2
+    if q < 0.3:
+        return 1
+    if q < 0.52:
+        return 0
+    if q < 0.58 and h < 30.0:
+        return 3
+    if q < 0.68:
+        return 4
+    if q < 0.76:
+        return 2
+    if q < 0.84:
+        return 5
+    return 6
+
+func _stream_geo(sts, ox, oz):
+    var st = metro._st(sts, "water")
+    for f in falls:
+        if not f.has("pool"):
+            continue
+        var p0 = f["pool"]
+        var dv = f["d"]
+        var nv = Vector2(-dv.y, dv.x)
+        for s in range(15):
+            var c0 = p0 + dv * (float(s) * 6.0 + 6.0)
+            var c1 = p0 + dv * (float(s + 1) * 6.0 + 6.0)
+            var cm = (c0 + c1) * 0.5
+            if cm.x < ox or cm.x >= ox + TS or cm.y < oz or cm.y >= oz + TS:
+                continue
+            var y0 = _h(c0.x, c0.y) + 0.1
+            var y1 = _h(c1.x, c1.y) + 0.1
+            _rq(st, c0, c1, y0, y1, nv, 2.2, Color.WHITE, 8.0)

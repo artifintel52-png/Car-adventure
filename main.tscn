@@ -36,6 +36,9 @@
 [ext_resource type="Script" path="res://scripts/orbit.gd" id="orbit_s"]
 [ext_resource type="Script" path="res://scripts/fuelpay.gd" id="fuel_s"]
 
+[ext_resource type="Script" path="res://scripts/stage5.gd" id="stage5_s"]
+[ext_resource type="Script" path="res://scripts/minimap.gd" id="minimap_s"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
 
@@ -125,3 +128,9 @@ script = ExtResource("fuel_s")
 
 [node name="Orbit" type="Node3D" parent="."]
 script = ExtResource("orbit_s")
+
+[node name="Stage5" type="Node3D" parent="."]
+script = ExtResource("stage5_s")
+
+[node name="Minimap" type="Node3D" parent="."]
+script = ExtResource("minimap_s")

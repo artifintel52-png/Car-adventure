@@ -160,6 +160,7 @@ func _model(nm):
         yaw = PI * 0.5
     wrap.rotation.y = yaw + turn[nm]
     _range(h, 200.0)
+    _gloss(inst)
     var wz = get_parent().get_node_or_null("Wheels")
     if wz != null:
         wz.rig(h, Basis.IDENTITY, nm, null)
@@ -399,3 +400,18 @@ func _wheel_bottoms(node, xf, box, out):
             out.append(bb.position.y)
     for ch in node.get_children():
         _wheel_bottoms(ch, t, box, out)
+
+func _gloss(node):
+    if node is MeshInstance3D and node.mesh != null:
+        for i in range(node.mesh.get_surface_count()):
+            var m = node.get_active_material(i)
+            if m is StandardMaterial3D:
+                var nm = String(m.resource_name).to_lower()
+                if nm.contains("body") or nm.contains("paint") or nm.contains("car"):
+                    m.clearcoat_enabled = true
+                    m.clearcoat = 1.0
+                    m.clearcoat_roughness = 0.08
+                    m.metallic = max(m.metallic, 0.35)
+                    m.roughness = min(m.roughness, 0.35)
+    for ch in node.get_children():
+        _gloss(ch)

@@ -80,7 +80,7 @@ func _make_sky():
     sky_mat = _new_sky_mat()
     var sk = Sky.new()
     sk.sky_material = sky_mat
-    sk.radiance_size = Sky.RADIANCE_SIZE_32
+    sk.radiance_size = Sky.RADIANCE_SIZE_128
     env.sky = sk
     env.background_mode = Environment.BG_SKY
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
