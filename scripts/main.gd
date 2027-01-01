@@ -2,7 +2,7 @@ extends Node3D
 
 const MAX_SPEED = 38.0
 const NITRO_BONUS = 14.0
-const ACCEL = 14.0
+const ACCEL = 7.0
 const BRAKE_FORCE = 28.0
 const FRICTION = 6.0
 const MAX_REVERSE = 8.0
@@ -51,7 +51,7 @@ var grip_mult = 1.0
 var lock_turn = false
 var steer_in = 0.0
 var wheel_val = 0.0
-var cam_off = Vector3(0, 3.0, 7.2)
+var cam_off = Vector3(0, 2.0, 4.8)
 var look_off = Vector3(0, 1.0, 0)
 var speed_mult = 1.0
 var accel_mult = 1.0
@@ -428,7 +428,7 @@ func _process(delta):
         elif speed > 0.5:
             speed -= BRAKE_FORCE * brake_mult * delta
         else:
-            speed -= ACCEL * 0.5 * delta
+            speed -= 7.0 * delta
     else:
         speed = move_toward(speed, 0.0, FRICTION * delta)
     if nitro_on:
@@ -496,9 +496,9 @@ func _process(delta):
             _add_skid()
 
     car.visible = (cam_mode == 0)
-    var fov_target = 92.0
+    var fov_target = 78.0
     if nitro_on:
-        fov_target = 106.0
+        fov_target = 92.0
     cam.fov = lerp(cam.fov, fov_target, clamp(5.0 * delta, 0.0, 1.0))
     if cam_mode == 0:
         var target_pos = pivot.global_position + pivot.global_transform.basis * _cam_off_now(delta)

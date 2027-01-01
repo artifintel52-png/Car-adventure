@@ -673,6 +673,7 @@ func _build(a, b):
         dens = 0.3
     _street_trees(sts, r, bx0, bz0, bx1, bz1, dens)
     _lamps(sts, bx0, bz0, bx1, bz1)
+    _street_extras(sts, r, rects, a, b, bx0, bz0, bx1, bz1, kind)
     var mesh = ArrayMesh.new()
     for k in sts.keys():
         var st = sts[k]
@@ -827,8 +828,8 @@ func _night():
     for m in win_mats:
         m.emission_energy_multiplier = nt * 1.6
     mats["lamphead"].emission_energy_multiplier = nt * 3.0
-    mats["road"].roughness = lerp(1.0, 0.45, world.rain_amt)
-    mats["walk"].roughness = lerp(1.0, 0.6, world.rain_amt)
+    mats["road"].roughness = lerp(1.0, 0.65, world.rain_amt)
+    mats["walk"].roughness = lerp(1.0, 0.75, world.rain_amt)
 
 func _signals():
     var st = world.sig_state
@@ -1133,3 +1134,113 @@ func _details(sts, r, x0, z0, x1, z1, w, d, floors, front, shops, kind, top, rc,
         var cx = (x0 + x1) * 0.5
         var cz = (z0 + z1) * 0.5
         _box(sts, "vc", cx - 0.05, cz - 0.05, cx + 0.05, cz + 0.05, top2, top2 + 5.0, Color(0.2, 0.2, 0.22), 4.0)
+
+func _street_extras(sts, r, rects, a, b, bx0, bz0, bx1, bz1, kind):
+    var vc = _st(sts, "vc")
+    var sx0 = xs[a] + rwx[a] * 0.5 + 8.0
+    var sx1 = xs[a + 1] - rwx[a + 1] * 0.5 - 8.0
+    var sz0 = zs[b] + rwz[b] * 0.5 + 8.0
+    var sz1 = zs[b + 1] - rwz[b + 1] * 0.5 - 8.0
+    if sx1 > sx0:
+        for k in range(r.randi_range(1, 3)):
+            var side = 1.0
+            if r.randf() < 0.5:
+                side = -1.0
+            _manhole(vc, r.randf_range(sx0, sx1), zs[b] + rwz[b] * 0.25 * side)
+        if rwz[b] < 13.0 and r.randf() < 0.5:
+            _bump_h(sts, r.randf_range(sx0, sx1), zs[b], rwz[b])
+    if sz1 > sz0:
+        for k in range(r.randi_range(0, 2)):
+            var side2 = 1.0
+            if r.randf() < 0.5:
+                side2 = -1.0
+            _manhole(vc, xs[a] + rwx[a] * 0.25 * side2, r.randf_range(sz0, sz1))
+        if rwx[a] < 13.0 and r.randf() < 0.5:
+            _bump_v(sts, r.randf_range(sz0, sz1), xs[a], rwx[a])
+    if bx1 - bx0 > 30.0:
+        if rwz[b] >= 12.0 and r.randf() < 0.35:
+            _busstop(sts, r.randf_range(bx0 + 12.0, bx1 - 12.0), bz0 + 1.7, -1.0)
+        if rwz[b + 1] >= 12.0 and r.randf() < 0.35:
+            _busstop(sts, r.randf_range(bx0 + 12.0, bx1 - 12.0), bz1 - 1.7, 1.0)
+        for k in range(r.randi_range(0, 2)):
+            _bench(sts, r.randf_range(bx0 + 8.0, bx1 - 8.0), bz0 + 1.6)
+        for k in range(r.randi_range(0, 2)):
+            _bench(sts, r.randf_range(bx0 + 8.0, bx1 - 8.0), bz1 - 1.6)
+        for k in range(r.randi_range(1, 4)):
+            _bin(sts, r.randf_range(bx0 + 6.0, bx1 - 6.0), bz0 + 1.2, Color(0.15, 0.5, 0.25))
+        if kind != "core" and r.randf() < 0.6:
+            _pole_line(sts, rects, bx0, bx1, bz1 - 0.9)
+        if sx1 > sx0 and r.randf() < 0.15:
+            var cx = r.randf_range(sx0, sx1)
+            for k in range(3):
+                _cone(vc, cx + float(k) * 1.5, zs[b] + rwz[b] * 0.5 - 1.2)
+
+func _manhole(st, x, z):
+    var c = Vector3(x, 0.08, z)
+    var col = Color(0.16, 0.16, 0.17)
+    for k in range(8):
+        var a0 = float(k) * TAU / 8.0
+        var a1 = float(k + 1) * TAU / 8.0
+        _tri(st, c, c + Vector3(cos(a0) * 0.45, 0.0, sin(a0) * 0.45), c + Vector3(cos(a1) * 0.45, 0.0, sin(a1) * 0.45), col)
+
+func _bump_h(sts, x, zc, w):
+    var n = int((w - 1.0) / 0.7)
+    var st = _st(sts, "vc")
+    for i in range(n):
+        var z0 = zc - w * 0.5 + 0.5 + float(i) * 0.7
+        var col = Color(0.95, 0.8, 0.1)
+        if i % 2 == 1:
+            col = Color(0.08, 0.08, 0.08)
+        _flat(st, x, z0, x + 3.0, z0 + 0.7, 0.09, 4.0, col)
+
+func _bump_v(sts, z, xc, w):
+    var n = int((w - 1.0) / 0.7)
+    var st = _st(sts, "vc")
+    for i in range(n):
+        var x0 = xc - w * 0.5 + 0.5 + float(i) * 0.7
+        var col = Color(0.95, 0.8, 0.1)
+        if i % 2 == 1:
+            col = Color(0.08, 0.08, 0.08)
+        _flat(st, x0, z, x0 + 0.7, z + 3.0, 0.09, 4.0, col)
+
+func _busstop(sts, x, z, s):
+    var roof = Color(0.2, 0.5, 0.75)
+    var post = Color(0.25, 0.27, 0.3)
+    var zb = z - s * 0.72
+    _box(sts, "vc", x - 1.6, z - 0.8, x + 1.6, z + 0.8, CURB + 2.6, CURB + 2.7, roof, 4.0)
+    for px in [-1.55, 1.55]:
+        for pz in [-0.75, 0.75]:
+            _box(sts, "vc", x + px - 0.05, z + pz - 0.05, x + px + 0.05, z + pz + 0.05, CURB, CURB + 2.6, post, 4.0)
+    _box(sts, "vc", x - 1.55, min(zb, zb + s * 0.08), x + 1.55, max(zb, zb + s * 0.08), CURB + 0.4, CURB + 2.4, Color(0.55, 0.75, 0.88), 4.0)
+    var zz = z - s * 0.4
+    _box(sts, "vc", x - 1.2, zz - 0.18, x + 1.2, zz + 0.18, CURB + 0.45, CURB + 0.52, Color(0.5, 0.35, 0.2), 4.0)
+
+func _bench(sts, x, z):
+    var wood = Color(0.5, 0.35, 0.2)
+    var iron = Color(0.2, 0.2, 0.22)
+    _box(sts, "vc", x - 0.8, z - 0.2, x + 0.8, z + 0.2, CURB + 0.45, CURB + 0.52, wood, 4.0)
+    _box(sts, "vc", x - 0.8, z + 0.17, x + 0.8, z + 0.22, CURB + 0.55, CURB + 0.95, wood, 4.0)
+    _box(sts, "vc", x - 0.7, z - 0.15, x - 0.62, z + 0.15, CURB, CURB + 0.45, iron, 4.0)
+    _box(sts, "vc", x + 0.62, z - 0.15, x + 0.7, z + 0.15, CURB, CURB + 0.45, iron, 4.0)
+
+func _bin(sts, x, z, col):
+    _box(sts, "vc", x - 0.22, z - 0.22, x + 0.22, z + 0.22, CURB, CURB + 0.85, col, 4.0)
+    _box(sts, "vc", x - 0.25, z - 0.25, x + 0.25, z + 0.25, CURB + 0.85, CURB + 0.92, Color(0.1, 0.1, 0.1), 4.0)
+
+func _pole_line(sts, rects, bx0, bx1, z):
+    var wood = Color(0.3, 0.24, 0.18)
+    var wire = Color(0.08, 0.08, 0.08)
+    var x = bx0 + 8.0
+    var prev = -1.0e9
+    while x < bx1 - 8.0:
+        _box(sts, "vc", x - 0.12, z - 0.12, x + 0.12, z + 0.12, CURB, CURB + 8.5, wood, 4.0)
+        _box(sts, "vc", x - 0.1, z - 0.9, x + 0.1, z + 0.9, CURB + 7.7, CURB + 7.82, wood, 4.0)
+        _obs(rects, x - 0.2, z - 0.2, 0.4, 0.4)
+        if prev > -1.0e8:
+            for zo in [-0.8, 0.0, 0.8]:
+                _box(sts, "vc", prev, z + zo - 0.02, x, z + zo + 0.02, CURB + 7.8, CURB + 7.84, wire, 4.0)
+        prev = x
+        x += 36.0
+
+func _cone(st, x, z):
+    _crown(st, x, 0.39, z, 0.2, 0.32, Color(1.0, 0.45, 0.1))

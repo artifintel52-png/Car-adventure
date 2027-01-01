@@ -451,7 +451,7 @@ func _start_run():
     main.fuel = 100.0
     main.nitro = 60.0
     main.lock_turn = true
-    main.cam_off = Vector3(0, 4.4, 9.5)
+    main.cam_off = Vector3(0, 3.2, 7.2)
     main.look_off = Vector3(0, 1.0, -7.0)
     main.speed_mult = 1.5
     main.accel_mult = 1.3
@@ -466,7 +466,7 @@ func _start_run():
 func _leave():
     state = 0
     main.lock_turn = false
-    main.cam_off = Vector3(0, 3.0, 7.2)
+    main.cam_off = Vector3(0, 2.0, 4.8)
     main.look_off = Vector3(0, 1.0, 0)
     prog._apply_stats()
     msg_label.text = ""
