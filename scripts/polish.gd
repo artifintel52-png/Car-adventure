@@ -85,7 +85,7 @@ func _fonts_ui(n):
             _fonts_ui(ch)
 
 func _font_label(l):
-    var ascii = (l.text.length() == l.text.to_utf8_buffer().size())
+    var ascii = (l.text.length() == l.text.to_utf8_buffer().size() and l.text != "<" and l.text != ">" and l.text != "< STEER >")
     if ascii and not l.has_meta("kf"):
         l.add_theme_font_override("font", font)
         l.set_meta("kf", true)

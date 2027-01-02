@@ -29,6 +29,8 @@ var cur_i = -9999
 var cur_j = -9999
 var mats = {}
 var tmesh = []
+var pine_lo = null
+var density = 1.0
 var near_rects = []
 var scan_t = 0.0
 var splash = null
@@ -117,6 +119,10 @@ func _make_mats():
     mats["t_snow"] = _tmat(null, Color(1, 1, 1), 0.8)
     metro._pbr(mats["t_grass"], "grass")
     metro._pbr(mats["t_mud"], "ground")
+    var kit = main.get_node_or_null("EnvKit")
+    mats["t_all"] = mats["t_grass"]
+    if kit != null and kit.terrain != null:
+        mats["t_all"] = kit.terrain
     var wm = StandardMaterial3D.new()
     wm.albedo_color = Color(0.15, 0.4, 0.6, 0.62)
     wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -140,7 +146,7 @@ func _commit(sts):
     var mesh = ArrayMesh.new()
     for k in sts.keys():
         var st = sts[k]
-        if k == "t_grass" or k == "t_mud" or k == "road" or k == "water":
+        if k == "t_grass" or k == "t_mud" or k == "road" or k == "water" or k == "t_all":
             st.generate_tangents()
         st.set_material(_mat_of(k))
         st.commit(mesh)
@@ -150,20 +156,18 @@ func _make_trees():
     var sts = {}
     var st = metro._st(sts, "vc")
     metro._box(sts, "vc", -0.22, -0.22, 0.22, 0.22, 0.0, 3.2, Color(0.32, 0.22, 0.14), 4.0)
-    metro._crown(st, 0.0, 3.6, 0.0, 1.9, 1.5, Color(0.09, 0.3, 0.14))
-    metro._crown(st, 0.0, 5.2, 0.0, 1.5, 1.4, Color(0.1, 0.34, 0.15))
-    metro._crown(st, 0.0, 6.6, 0.0, 1.0, 1.3, Color(0.11, 0.38, 0.17))
-    tmesh.append(_commit(sts))
+    _pine_layers(st, 8, 5)
+    tmesh.append(_foliate(_commit(sts)))
     var sts2 = {}
     var st2 = metro._st(sts2, "vc")
     metro._box(sts2, "vc", -0.3, -0.3, 0.3, 0.3, 0.0, 3.6, Color(0.36, 0.26, 0.16), 4.0)
     metro._crown(st2, 0.0, 5.4, 0.0, 3.0, 2.6, Color(0.2, 0.46, 0.16))
     metro._crown(st2, 1.3, 4.7, 0.7, 2.0, 1.8, Color(0.25, 0.52, 0.18))
-    tmesh.append(_commit(sts2))
+    tmesh.append(_foliate(_commit(sts2)))
     var sts3 = {}
     var st3 = metro._st(sts3, "vc")
     metro._crown(st3, 0.0, 0.7, 0.0, 1.0, 0.8, Color(0.18, 0.4, 0.14))
-    tmesh.append(_commit(sts3))
+    tmesh.append(_foliate(_commit(sts3)))
 
 func _tfac(x, z):
     var dx = max(abs(x) - edge, 0.0)
@@ -346,7 +350,7 @@ func _road_geo(sts, ox, oz):
                 continue
             var y0 = _h(c0.x, c0.y) + 0.07
             var y1 = _h(c1.x, c1.y) + 0.07
-            _rq(rs, c0, c1, y0, y1, nv, 6.0, Color.WHITE, 8.0)
+            _rq(rs, c0, c1, y0, y1, nv, 6.0, Color(fposmod(atan2(dirv.y, dirv.x), PI) / PI, 0.0, 0.0, 1.0), 8.0)
             if s % 2 == 0:
                 _rq(pst, c0, c0 + dirv * 3.0, y0 + 0.04, y0 + 0.04, nv, 0.09, wh, 4.0)
             _rq(pst, c0 + nv * 5.3, c1 + nv * 5.3, y0 + 0.04, y1 + 0.04, nv, 0.08, wh, 4.0)
@@ -394,7 +398,7 @@ func _scatter(sts, ox, oz, r, rects, ck):
             continue
         var s = r.randf_range(0.8, 2.6)
         var g = r.randf_range(0.35, 0.55)
-        metro._crown(vc, rx, rh + s * 0.3, rz, s, s * 0.75, Color(g, g * 0.98, g * 0.94))
+        _rock(vc, rx, rh, rz, s, g)
         if s > 1.3:
             var rc = Rect2(MX + rx - s * 0.8, rz - s * 0.8, s * 1.6, s * 1.6)
             rects.append(rc)
@@ -402,7 +406,7 @@ func _scatter(sts, ox, oz, r, rects, ck):
     var lists = [[], [], [], [], [], [], []]
     var cols = [[], [], [], [], [], [], []]
     var plist = []
-    for k in range(420):
+    for k in range(int(420.0 * density)):
         var x = ox + r.randf() * TS
         var z = oz + r.randf() * TS
         if _tfac(x, z) < 0.25:
@@ -446,6 +450,9 @@ func _scatter(sts, ox, oz, r, rects, ck):
         mmi.multimesh = mm
         mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         mmi.visibility_range_end = 320.0
+        if kind == 0:
+            mmi.visibility_range_end = 110.0
+            nodes.append(_far_pine(lists[0]))
         metro.root.add_child(mmi)
         nodes.append(mmi)
     return nodes
@@ -492,7 +499,15 @@ func _tbuild(ck):
                     key = "t_rock"
                     var g = 0.38 + 0.16 * j
                     col = Color(g, g * 0.97, g * 0.92)
-                var st = metro._st(sts, key)
+                var kv = 1.0
+                if key == "t_mud":
+                    kv = 0.75
+                elif key == "t_rock":
+                    kv = 0.5
+                elif key == "t_snow":
+                    kv = 0.25
+                col.a = kv
+                var st = metro._st(sts, "t_all")
                 var p00 = Vector3(x0, h00, z0)
                 var p10 = Vector3(x0 + CELL, h10, z0)
                 var p01 = Vector3(x0, h01, z0 + CELL)
@@ -502,6 +517,7 @@ func _tbuild(ck):
     if mn < WATER_Y - 0.1:
         metro._flat(metro._st(sts, "water"), ox, oz, ox + TS, oz + TS, WATER_Y, 8.0, Color.WHITE)
     _road_geo(sts, ox, oz)
+    _fence_geo(sts, ox, oz)
     _pits_geo(sts, ox, oz)
     _stream_geo(sts, ox, oz)
     var nodes = _scatter(sts, ox, oz, r, rects, ck)
@@ -538,6 +554,8 @@ func _near_trees():
 
 func _wet():
     var rw = world.rain_amt
+    if mats.has("t_all") and mats["t_all"] is ShaderMaterial:
+        mats["t_all"].set_shader_parameter("wet", rw)
     mats["pit"].albedo_color = Color(0.32, 0.22, 0.12, 1.0).lerp(Color(0.2, 0.38, 0.55, 0.78), rw)
     mats["pit"].roughness = lerp(0.95, 0.05, rw)
     mats["t_mud"].albedo_color = Color(1, 1, 1).lerp(Color(0.6, 0.6, 0.62), rw)
@@ -737,12 +755,12 @@ func _make_trees2():
         var tip = Vector3(dx * 3.2, 6.2, dz * 3.2)
         var side = Vector3(-dz, 0.0, dx) * 0.45
         metro._tri(st, Vector3(0.0, 7.0, 0.0), tip + side, tip - side, Color(0.16, 0.5, 0.2))
-    tmesh.append(_commit(sts))
+    tmesh.append(_foliate(_commit(sts)))
     var sts2 = {}
     var st2 = metro._st(sts2, "vc")
     metro._box(sts2, "vc", -0.15, -0.15, 0.15, 0.15, 0.0, 1.5, Color(0.3, 0.22, 0.14), 4.0)
     metro._crown(st2, 0.0, 4.2, 0.0, 0.95, 3.4, Color(0.07, 0.27, 0.12))
-    tmesh.append(_commit(sts2))
+    tmesh.append(_foliate(_commit(sts2)))
     var sts3 = {}
     var st3 = metro._st(sts3, "vc")
     metro._crown(st3, 0.0, 0.25, 0.0, 0.5, 0.2, Color(0.2, 0.45, 0.16))
@@ -751,7 +769,7 @@ func _make_trees2():
     rr.seed = 11
     for k in range(7):
         metro._crown(st3, rr.randf_range(-0.5, 0.5), 0.42, rr.randf_range(-0.5, 0.5), 0.13, 0.12, fcols[k % 5])
-    tmesh.append(_commit(sts3))
+    tmesh.append(_foliate(_commit(sts3)))
     var sts4 = {}
     var st4 = metro._st(sts4, "vc")
     for k in range(6):
@@ -760,7 +778,8 @@ func _make_trees2():
         var bz = sin(an2) * 0.18
         var hh = 0.5 + 0.08 * float(k % 3)
         metro._tri(st4, Vector3(bx - 0.06, 0.0, bz), Vector3(bx + 0.06, 0.0, bz), Vector3(bx * 1.6, hh, bz * 1.6), Color(0.3 + 0.05 * float(k % 2), 0.55, 0.18))
-    tmesh.append(_commit(sts4))
+    tmesh.append(_foliate(_commit(sts4)))
+    pine_lo = _pine_mesh(5, 2)
 
 func _pick_kind(r, h):
     var q = r.randf()
@@ -805,3 +824,117 @@ func _stream_geo(sts, ox, oz):
             var y0 = _h(c0.x, c0.y) + 0.1
             var y1 = _h(c1.x, c1.y) + 0.1
             _rq(st, c0, c1, y0, y1, nv, 2.2, Color.WHITE, 8.0)
+
+func _foliate(mesh):
+    var kit = get_parent().get_node_or_null("EnvKit")
+    if kit != null and kit.foliage != null:
+        for i in range(mesh.get_surface_count()):
+            mesh.surface_set_material(i, kit.foliage)
+    return mesh
+
+func _pine_layers(st, seg, layers):
+    var y = 2.6
+    var r = 2.3
+    for i in range(layers):
+        var hgt = 2.4 - float(i) * 0.25
+        var col = Color(0.08 + 0.015 * float(i), 0.27 + 0.03 * float(i), 0.12 + 0.01 * float(i))
+        _cone(st, y, y + hgt + 0.6, r, col, seg)
+        y += hgt * 0.62
+        r *= 0.78
+
+func _cone(st, y0, y1, r, col, seg):
+    var apex = Vector3(0.0, y1, 0.0)
+    for k in range(seg):
+        var a0 = float(k) * TAU / float(seg)
+        var a1 = float(k + 1) * TAU / float(seg)
+        var p0 = Vector3(cos(a0) * r, y0 - 0.25, sin(a0) * r)
+        var p1 = Vector3(cos(a1) * r, y0 - 0.25, sin(a1) * r)
+        var ym = y0 + (y1 - y0) * 0.5
+        var m0 = Vector3(cos(a0) * r * 0.55, ym, sin(a0) * r * 0.55)
+        var m1 = Vector3(cos(a1) * r * 0.55, ym, sin(a1) * r * 0.55)
+        metro._tri(st, m0, p0, p1, col)
+        metro._tri(st, m0, p1, m1, col)
+        metro._tri(st, apex, m0, m1, col * 1.08)
+
+func _pine_mesh(seg, layers):
+    var sts = {}
+    var st = metro._st(sts, "vc")
+    metro._box(sts, "vc", -0.22, -0.22, 0.22, 0.22, 0.0, 3.2, Color(0.32, 0.22, 0.14), 4.0)
+    _pine_layers(st, seg, layers)
+    return _foliate(_commit(sts))
+
+func _far_pine(tl):
+    var mm = MultiMesh.new()
+    mm.transform_format = MultiMesh.TRANSFORM_3D
+    mm.mesh = pine_lo
+    mm.instance_count = tl.size()
+    for i in range(tl.size()):
+        mm.set_instance_transform(i, tl[i])
+    var mmi = MultiMeshInstance3D.new()
+    mmi.multimesh = mm
+    mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    mmi.visibility_range_begin = 100.0
+    mmi.visibility_range_end = 320.0
+    metro.root.add_child(mmi)
+    return mmi
+
+func _rock(st, x, y, z, s, g):
+    var vs = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, -1, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]
+    var faces = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]]
+    for f in faces:
+        var a = vs[f[0]]
+        var b = vs[f[1]]
+        var c = vs[f[2]]
+        var ab = (a + b).normalized()
+        var bc = (b + c).normalized()
+        var ca = (c + a).normalized()
+        var subs = [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]
+        for t in subs:
+            var pts = []
+            for v in t:
+                var d = 0.78 + 0.35 * fposmod(sin(v.x * 12.9898 + v.y * 78.233 + v.z * 37.719) * 43758.5453, 1.0)
+                var q = v * d
+                q.y = max(q.y, -0.35)
+                pts.append(Vector3(x + q.x * s, y + (q.y + 0.35) * s * 0.7, z + q.z * s))
+            var cen = (pts[0] + pts[1] + pts[2]) / 3.0 - Vector3(x, y + 0.2 * s, z)
+            var n = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+            var k = 0.9 + 0.2 * fposmod(sin(cen.x * 91.7 + cen.z * 37.1) * 4375.5, 1.0)
+            var cc = Color(g * k, g, g * 0.94)
+            if n.dot(cen) > 0.0:
+                metro._tri(st, pts[0], pts[2], pts[1], cc)
+            else:
+                metro._tri(st, pts[0], pts[1], pts[2], cc)
+
+func _fence_geo(sts, ox, oz):
+    var st = metro._st(sts, "vc")
+    var post = Color(0.55, 0.5, 0.42)
+    var rail = Color(0.78, 0.8, 0.82)
+    for k in range(road.size() - 1):
+        var a = Vector2(road[k].x, road[k].z)
+        var b = Vector2(road[k + 1].x, road[k + 1].z)
+        var seg = b - a
+        var ln = seg.length()
+        var steps = int(ln / 6.0)
+        var dirv = seg / ln
+        var nv = Vector2(-dirv.y, dirv.x)
+        for s in range(steps):
+            var c0 = a + dirv * (float(s) * 6.0)
+            var c1 = a + dirv * (float(s + 1) * 6.0)
+            var cm = (c0 + c1) * 0.5
+            if cm.x < ox or cm.x >= ox + TS or cm.y < oz or cm.y >= oz + TS:
+                continue
+            for sd in [-1.0, 1.0]:
+                var p0 = c0 + nv * 7.2 * sd
+                var p1 = c1 + nv * 7.2 * sd
+                var y0 = _h(p0.x, p0.y)
+                var y1 = _h(p1.x, p1.y)
+                if s % 2 == 0:
+                    metro._box(sts, "vc", p0.x - 0.07, p0.y - 0.07, p0.x + 0.07, p0.y + 0.07, y0, y0 + 0.95, post, 4.0)
+                var n3 = Vector3(nv.x * sd, 0.0, nv.y * sd)
+                metro._q(st, Vector3(p0.x, y0 + 0.55, p0.y), Vector3(p1.x, y1 + 0.55, p1.y), Vector3(p1.x, y1 + 0.85, p1.y), Vector3(p0.x, y0 + 0.85, p0.y), n3, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, rail)
+
+func _flush():
+    for key in tchunks.keys().duplicate():
+        _tfree(key)
+    tqueue.clear()
+    cur_i = -9999

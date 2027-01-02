@@ -413,5 +413,8 @@ func _gloss(node):
                     m.clearcoat_roughness = 0.08
                     m.metallic = max(m.metallic, 0.35)
                     m.roughness = min(m.roughness, 0.35)
+                    var kit = get_parent().get_node_or_null("EnvKit")
+                    if kit != null and kit.coat != null:
+                        m.next_pass = kit.coat
     for ch in node.get_children():
         _gloss(ch)

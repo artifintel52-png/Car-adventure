@@ -39,6 +39,9 @@
 [ext_resource type="Script" path="res://scripts/stage5.gd" id="stage5_s"]
 [ext_resource type="Script" path="res://scripts/minimap.gd" id="minimap_s"]
 
+[ext_resource type="Script" path="res://scripts/envkit.gd" id="envkit_s"]
+[ext_resource type="Script" path="res://scripts/quality.gd" id="quality_s"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("2")
 
@@ -134,3 +137,9 @@ script = ExtResource("stage5_s")
 
 [node name="Minimap" type="Node3D" parent="."]
 script = ExtResource("minimap_s")
+
+[node name="EnvKit" type="Node3D" parent="."]
+script = ExtResource("envkit_s")
+
+[node name="Quality" type="Node3D" parent="."]
+script = ExtResource("quality_s")

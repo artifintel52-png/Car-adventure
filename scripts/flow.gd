@@ -2,7 +2,7 @@ extends Node3D
 
 const MX = 14000.0
 const OFF = Rect2(-4000.0, -4000.0, 10.0, 10.0)
-const STAMP = "B45"
+const STAMP = "B46"
 
 var main
 var race

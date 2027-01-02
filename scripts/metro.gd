@@ -134,6 +134,7 @@ func _find_file(dir_path, keys, exts):
     return null
 
 func _tex(key):
+    return null
     var p = _find_file("res://Art/Textures", [key], [".jpg", ".png"])
     if p == null:
         return null
@@ -165,6 +166,15 @@ func _make_mats():
     _pbr(mats["walk"], "concrete")
     _pbr(mats["grass"], "grass")
     _pbr(gm, "grass")
+    var kit = get_parent().get_node_or_null("EnvKit")
+    if kit != null:
+        if kit.asphalt != null:
+            mats["road"] = kit.asphalt
+        if kit.pavement != null:
+            mats["walk"] = kit.pavement
+        if kit.ground != null:
+            mats["grass"] = kit.ground
+            mats["ground"] = kit.ground
     var lh = _mat(null, Color(1.0, 0.95, 0.8), 0.5)
     lh.emission_enabled = true
     lh.emission = Color(1.0, 0.9, 0.6)
@@ -416,9 +426,9 @@ func _obs(rects, x0, z0, w, d):
 func _roads(sts, a, b):
     var rs = _st(sts, "road")
     var hw = rwz[b] * 0.5
-    _flat(rs, xs[a], zs[b] - hw, xs[a + 1], zs[b] + hw, 0.02, 8.0, Color.WHITE)
+    _flat(rs, xs[a], zs[b] - hw, xs[a + 1], zs[b] + hw, 0.02, 8.0, Color(0.0, 0.0, 0.0, 1.0))
     var vw = rwx[a] * 0.5
-    _flat(rs, xs[a] - vw, zs[b], xs[a] + vw, zs[b + 1], 0.02, 8.0, Color.WHITE)
+    _flat(rs, xs[a] - vw, zs[b], xs[a] + vw, zs[b + 1], 0.02, 8.0, Color(0.5, 0.0, 0.0, 1.0))
     var pst = _st(sts, "vc")
     var yw = Color(0.95, 0.8, 0.15)
     var wh = Color(0.95, 0.95, 0.95)
@@ -831,9 +841,7 @@ func _night():
     for m in win_mats:
         m.emission_energy_multiplier = nt * 1.6
     mats["lamphead"].emission_energy_multiplier = nt * 3.0
-    mats["road"].roughness = lerp(0.75, 0.35, world.rain_amt)
-    mats["road"].clearcoat = 0.15 + 0.6 * world.rain_amt
-    mats["walk"].roughness = lerp(0.85, 0.5, world.rain_amt)
+    _road_wet(world.rain_amt)
 
 func _signals():
     var st = world.sig_state
@@ -1043,6 +1051,7 @@ func _hide_vehicles():
             v["node"].position = Vector3(99999.0, 0.0, 0.0)
 
 func _pbr(m, key):
+    return
     var n = _find_file("res://Art/Textures", [key, "normalgl"], [".jpg", ".png"])
     if n != null:
         m.normal_enabled = true
@@ -1248,3 +1257,11 @@ func _pole_line(sts, rects, bx0, bx1, z):
 
 func _cone(st, x, z):
     _crown(st, x, 0.39, z, 0.2, 0.32, Color(1.0, 0.45, 0.1))
+
+func _road_wet(w):
+    for key in ["road", "walk"]:
+        var m = mats[key]
+        if m is ShaderMaterial:
+            m.set_shader_parameter("wet", w)
+        else:
+            m.roughness = lerp(0.85, 0.4, w)

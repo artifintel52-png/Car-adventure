@@ -268,6 +268,9 @@ func set_quality(q):
     var scales = [0.6, 0.8, 1.0]
     get_viewport().scaling_3d_scale = scales[q]
     get_viewport().mesh_lod_threshold = [8.0, 3.0, 1.0][q]
+    var qn = get_node_or_null("Quality")
+    if qn != null:
+        qn.apply(q)
     sun.shadow_enabled = (q == 2)
 
 func _input(event):

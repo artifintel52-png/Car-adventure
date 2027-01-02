@@ -18,6 +18,7 @@ func _process(delta):
         _env()
         inited = true
         return
+    _fog()
     if water == null:
         if wild.inited and wild.mats.has("water"):
             _water()
@@ -58,3 +59,16 @@ func _water():
     water.roughness = 0.04
     water.metallic_specular = 1.0
     water.uv1_scale = Vector3(0.35, 0.35, 1.0)
+
+func _fog():
+    var e = world.get("env")
+    if e == null:
+        return
+    var d = clamp(sin(world.tod * TAU) * 2.5 + 0.25, 0.0, 1.0)
+    var rw = world.rain_amt
+    var col = Color(0.05, 0.06, 0.1).lerp(Color(0.72, 0.8, 0.88), d).lerp(Color(0.5, 0.55, 0.6), rw * 0.6)
+    e.fog_enabled = true
+    e.fog_light_color = col
+    e.fog_density = 0.0016 + 0.004 * rw
+    e.fog_sky_affect = 0.7
+    e.set("fog_aerial_perspective", 0.4)
